@@ -470,34 +470,37 @@ const SKINS=[[248,206,172],[232,170,128],[204,135,95],[164,104,70],[112,72,54]],
 const CLOTH=[null,[214,64,58],[58,104,214],[52,158,92],[240,196,64],[134,84,206],[48,48,56],[240,240,244],[236,128,170]];
 const near=(c,arr,t=7)=>arr.some(a=>Math.abs(a[0]-c[0])+Math.abs(a[1]-c[1])+Math.abs(a[2]-c[2])<t);
 let PALD=null;function palData(img){if(PALD)return PALD;const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const x=cv.getContext('2d');x.drawImage(img,0,0);PALD={cv,d:x.getImageData(0,0,cv.width,cv.height)};return PALD}
-function dressChar(c,look){let img=null;c.o.traverse(m=>{if(m.isMesh&&m.material.map&&!img)img=m.material.map.image});if(!img)return;const P=palData(img),W=P.cv.width,H=P.cv.height,D=P.d.data;
- const col=(u,v)=>{const x=Math.min(W-1,Math.max(0,u*W|0)),y=Math.min(H-1,Math.max(0,v*H|0)),i=(y*W+x)*4;return[D[i],D[i+1],D[i+2]]};
- const cnt=new Map(),skc=new Map(),skf=new Map(),skinLike=c=>c[0]>=110&&c[0]>c[1]&&c[1]>c[2]&&c[0]-c[2]>=45&&c[1]/c[0]>.36&&c[1]/c[0]<.86;
- c.o.traverse(m=>{if(!m.isMesh||!m.geometry.attributes.uv)return;const g=m.geometry,uv=g.attributes.uv,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,ps=g.attributes.position,bn=m.isSkinnedMesh?m.skeleton.bones:null;
-  let y0=1e9,y1=-1e9,hy0=1e9,hy1=-1e9,hz0=1e9,hz1=-1e9;const bOf=i=>{if(!bn||!si)return 'head';let bi=si.getX(i),bw=sw.getX(i);for(const [k,f] of[[si.getY(i),sw.getY(i)],[si.getZ(i),sw.getZ(i)],[si.getW(i),sw.getW(i)]])if(f>bw){bw=f;bi=k}return bn[bi].name};
-  for(let i=0;i<ps.count;i++){const b=bOf(i),y=ps.getY(i);if(b.startsWith('arm')){y0=Math.min(y0,y);y1=Math.max(y1,y)}if(b==='head'){hy0=Math.min(hy0,y);hy1=Math.max(hy1,y);hz0=Math.min(hz0,ps.getZ(i));hz1=Math.max(hz1,ps.getZ(i))}}
-  for(let i=0;i<ps.count;i++){const b=bOf(i),y=ps.getY(i),cc=col(uv.getX(i),uv.getY(i)),key=cc.join(',');
-   const hand=b.startsWith('arm')&&y<y0+(y1-y0)*.3,face=b==="head";
-   if((hand||face)&&skinLike(cc)){(hand?skc:skf).set(key,((hand?skc:skf).get(key)||0)+1);continue}
-   if(!(b==='torso'||(b.startsWith('arm')&&y>y0+(y1-y0)*.35)))continue;if(near(cc,SKINBASE))continue;cnt.set(key,(cnt.get(key)||0)+1)}});
- {const hc=[...skc.entries()].sort((a,b)=>b[1]-a[1])[0]||[...skf.entries()].sort((a,b)=>b[1]-a[1])[0];if(hc){const h=hc[0].split(',').map(Number);for(const [k,n] of skf){const c=k.split(',').map(Number);if(Math.abs(c[1]/c[0]-h[1]/h[0])<.13&&Math.abs(c[2]/c[0]-h[2]/h[0])<.13)skc.set(k,(skc.get(k)||0)+n)}}}
- for(const k of skc.keys())cnt.delete(k);const skl=[...skc.entries()].sort((a,b)=>b[1]-a[1]).map(e=>e[0].split(',').map(Number));
- const top=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).slice(0,2).map(e=>e[0].split(',').map(Number));
+function dressChar(c,look){let img=null;c.o.traverse(m=>{if(m.isMesh&&m.material.map&&!img)img=m.material.map.image});if(!img)return;const P=palData(img),W=P.cv.width,H=P.cv.height,D=P.d.data,CW=W/16,CH=H/4;
+ const pix=(u,v)=>{const x=Math.min(W-1,Math.max(0,u*W|0)),y=Math.min(H-1,Math.max(0,v*H|0));return[x,y]};
+ const strip=(x,y)=>(x/CW|0)+','+(y/CH|0);const rgb=(x,y)=>{const i=(y*W+x)*4;return[D[i],D[i+1],D[i+2]]};
+ const skinLike=c=>c[0]>=110&&c[0]>c[1]&&c[1]>c[2]&&c[0]-c[2]>=45&&c[1]/c[0]>.4&&c[1]/c[0]<.86;
+ const hand=new Map(),body=new Map(),headS=new Set();
+ c.o.traverse(m=>{if(!m.isSkinnedMesh)return;const g=m.geometry,uv=g.attributes.uv,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,ps=g.attributes.position,bn=m.skeleton.bones;
+  const bOf=i=>{let bi=si.getX(i),bw=sw.getX(i);for(const [k,f] of[[si.getY(i),sw.getY(i)],[si.getZ(i),sw.getZ(i)],[si.getW(i),sw.getW(i)]])if(f>bw){bw=f;bi=k}return bn[bi].name};
+  let y0=1e9,y1=-1e9;for(let i=0;i<ps.count;i++)if(bOf(i).startsWith('arm')){y0=Math.min(y0,ps.getY(i));y1=Math.max(y1,ps.getY(i))}
+  for(let i=0;i<ps.count;i++){const b=bOf(i),y=ps.getY(i),[x,yy]=pix(uv.getX(i),uv.getY(i)),k=strip(x,yy);
+   if(b==='head')headS.add(k);
+   if(b.startsWith('arm')&&y<y0+(y1-y0)*.25){if(skinLike(rgb(x,yy)))hand.set(k,(hand.get(k)||0)+1)}
+   else if(b==='torso'||(b.startsWith('arm')&&y>y0+(y1-y0)*.4))body.set(k,(body.get(k)||0)+1)}});
+ const skinS=[...hand.entries()].sort((a,b)=>b[1]-a[1]).slice(0,1).map(e=>e[0]);
+ const clothS=[...body.entries()].filter(e=>!skinS.includes(e[0])&&!headS.has(e[0])).sort((a,b)=>b[1]-a[1]).slice(0,1).map(e=>e[0]);
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),out=x.createImageData(W,H),O=out.data;O.set(D);
- const sk=SKINS[look.skin??2],cl=CLOTH[look.cloth||0],lum=c=>.3*c[0]+.59*c[1]+.11*c[2],L0=top.length?Math.max(1,lum(top[0])):1,LS=skl.length?Math.max(1,lum(skl[0])):1;
- for(let i=0;i<O.length;i+=4){const c=[O[i],O[i+1],O[i+2]];if(skl.length&&near(c,skl,3)){const r=clamp(lum(c)/LS,.75,1.2);O[i]=clamp(sk[0]*r,0,255);O[i+1]=clamp(sk[1]*r,0,255);O[i+2]=clamp(sk[2]*r,0,255)}
-  else if(cl&&near(c,top,4)){const r=clamp(lum(c)/L0,.55,1.35);O[i]=clamp(cl[0]*r,0,255);O[i+1]=clamp(cl[1]*r,0,255);O[i+2]=clamp(cl[2]*r,0,255)}}
- x.putImageData(out,0,0);const tex=new THREE.CanvasTexture(cv);let src=null;c.o.traverse(m=>{if(m.isMesh&&m.material.map){src=src||m.material.map;tex.flipY=src.flipY;tex.colorSpace=src.colorSpace;tex.magFilter=src.magFilter;tex.minFilter=src.minFilter;m.material=m.material.clone();m.material.map=tex}})}
+ const lum=c=>.3*c[0]+.59*c[1]+.11*c[2];
+ const paint=(key,tgt,lo,hi)=>{const [sx,sy]=key.split(',').map(Number);let sum=0,n=0;for(let yy=sy*CH;yy<(sy+1)*CH;yy++)for(let xx=sx*CW;xx<(sx+1)*CW;xx++){sum+=lum(rgb(xx,yy));n++}const Lm=Math.max(1,sum/n);
+  for(let yy=sy*CH;yy<(sy+1)*CH;yy++)for(let xx=sx*CW;xx<(sx+1)*CW;xx++){const i=(yy*W+xx)*4,r=clamp(lum(rgb(xx,yy))/Lm,lo,hi);O[i]=clamp(tgt[0]*r,0,255);O[i+1]=clamp(tgt[1]*r,0,255);O[i+2]=clamp(tgt[2]*r,0,255)}};
+ if(look.skin!==undefined&&look.skin!==-1)skinS.forEach(k=>paint(k,SKINS[look.skin],.8,1.15));
+ const cl=CLOTH[look.cloth||0];if(cl)clothS.forEach(k=>paint(k,cl,.6,1.35));
+ x.putImageData(out,0,0);const tex=new THREE.CanvasTexture(cv);let src=null;c.o.traverse(m=>{if(m.isMesh&&m.material.map){src=src||m.material.map;tex.flipY=src.flipY;tex.colorSpace=src.colorSpace;tex.magFilter=src.magFilter;tex.minFilter=src.minFilter;tex.generateMipmaps=src.generateMipmaps;m.material=m.material.clone();m.material.map=tex}})}
 function heroKey(){const L=G.look||{};const a=STY[L.g==='f'?'f':'m'];return a[Math.min(a.length-1,L.s||0)]}
 function applyLook(){if(!PL)return;const old=PL.c,par=old.o.parent;const c=makeChar(heroKey(),1.8);dressChar(c,G.look||{});c.o.position.copy(old.o.position);c.o.rotation.copy(old.o.rotation);
  if(par){par.remove(old.o);par.add(c.o)}PL.c=c;play(c,'idle')}
 let lookCam=null;
-function openLook(){if(!started||PL.dead)return;if(!G.look)G.look={g:'m',s:0,skin:2,cloth:0};$('look').hidden=false;paused=true;if(!lookCam)lookCam=[yaw,pitch,dist];yaw=PL.aboard?PS.h+Math.PI*1.1:PL.h+.35;pitch=.22;dist=6;renderLook()}
+function openLook(){if(!started||PL.dead)return;if(!G.look)G.look={g:'m',s:0,skin:-1,cloth:0};$('look').hidden=false;paused=true;if(!lookCam)lookCam=[yaw,pitch,dist];yaw=PL.aboard?PS.h+Math.PI*1.1:PL.h+.35;pitch=.22;dist=6;renderLook()}
 function closeLook(){$('look').hidden=true;paused=false;if(lookCam){[yaw,pitch,dist]=lookCam;lookCam=null}save();cv.focus()}
 function renderLook(){const L=G.look,b=(t,on,a,cls='',st='')=>`<button class="${cls}${on?' on':''}" data-l="${a}" style="${st}">${t}</button>`;
  $('lkG').innerHTML=b('남자',L.g!=='f','g:m')+b('여자',L.g==='f','g:f');
  $('lkS').innerHTML=STY[L.g==='f'?'f':'m'].map((_,i)=>b('스타일 '+(i+1),(L.s||0)===i,'s:'+i)).join('');
- $('lkK').innerHTML=SKINS.map((c,i)=>b('',(L.skin??2)===i,'k:'+i,'sw',`background:rgb(${c})`)).join('');
+ $('lkK').innerHTML=b('원래',(L.skin??-1)===-1,'k:-1')+SKINS.map((c,i)=>b('',(L.skin??-1)===i,'k:'+i,'sw',`background:rgb(${c})`)).join('');
  $('lkC').innerHTML=CLOTH.map((c,i)=>b(c?'':'원래',(L.cloth||0)===i,'c:'+i,c?'sw':'',c?`background:rgb(${c})`:'')).join('')}
 function makeChar(k,h){const o=inst(k,h);const mx=new THREE.AnimationMixer(o);const acts={};A[k].animations.forEach(c=>acts[c.name]=mx.clipAction(c));return{o,mx,acts,cur:null}}
 function play(c,name,fade=.15,once=false,speed=1){const a=c.acts[name];if(!a||c.cur===name&&!once)return;const prev=c.acts[c.cur];
