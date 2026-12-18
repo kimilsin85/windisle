@@ -1,11 +1,9 @@
-// Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹) 의 firebaseConfig 값을 붙여 넣으세요.
-// null 이면 구글 로그인 버튼이 숨겨지고, 브라우저(localStorage)에만 저장됩니다.
-export const firebaseConfig = null;
-/* 예시
+// Firebase 웹 앱 설정 (공개되어도 되는 식별자입니다. 데이터 보호는 firestore.rules가 담당)
 export const firebaseConfig = {
-  apiKey: "AIza...",
-  authDomain: "my-windisle.firebaseapp.com",
-  projectId: "my-windisle",
-  appId: "1:123:web:abc"
+  apiKey: "AIzaSyBi-sUJnlY0Vvn87BnfZvPYpgQRXVRzXLc",
+  authDomain: "windisle-570d6.firebaseapp.com",
+  projectId: "windisle-570d6",
+  storageBucket: "windisle-570d6.firebasestorage.app",
+  messagingSenderId: "125101828973",
+  appId: "1:125101828973:web:b159bcf41da03aa1f0c864"
 };
-*/
