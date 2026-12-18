@@ -204,22 +204,22 @@ const shipMax=()=>100+40*G.up.hull+(G.turtle?120:0),shipV=()=>13*(1+.12*G.up.sai
 function save(){G.savedAt=Date.now();try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}window.__cloudPush?.(G)}
 
 /* ================= 지형 ================= */
-const ISL=[{x:0,z:0,r:72,h:14,n:'바람섬'},{x:430,z:-330,r:48,h:11,n:'검은돛 암초'},{x:-440,z:290,r:44,h:9,n:'갈매기섬'},{x:130,z:-540,r:30,h:7,n:'모래톱'}];
-const FLAT=[{x:-21,z:4,r:10},{x:21,z:6,r:12}];
+const IK=1.8,ISL0={x:0,z:0,r:72,h:14};const ISL=[{x:0,z:0,r:72*IK,h:14,n:'바람섬'},{x:430,z:-330,r:48,h:11,n:'검은돛 암초'},{x:-440,z:290,r:44,h:9,n:'갈매기섬'},{x:130,z:-540,r:30,h:7,n:'모래톱'}];
+const FLAT0=[{x:-21,z:4,r:10},{x:21,z:6,r:12}];
 function rawH(I,x,z,i){const d=Math.hypot(x-I.x,z-I.z)/I.r;if(d>1.3)return -6;const s=1-ss(d/1.15);
  const n=(Math.sin(x*.15+i)*Math.cos(z*.13)*1.6+Math.sin(x*.37+z*.29)*.6)*s;return -5+(I.h+5)*s+n}
-FLAT.forEach(f=>f.h=rawH(ISL[0],f.x,f.z,0));
-function islH(I,x,z,i){let h=rawH(I,x,z,i);
+FLAT0.forEach(f=>f.h=rawH(ISL0,f.x,f.z,0));const FLAT=FLAT0.map(f=>({x:f.x*IK,z:f.z*IK,r:f.r*IK,h:f.h}));
+function islH(I,x,z,i){if(i===0){x/=IK;z/=IK;I=ISL0}let h=rawH(I,x,z,i);
  if(i===0){const ax=Math.abs(x-1),w=(1-ss((ax-9)/5))*ss((z-22)/6)*(1-ss((z-64)/4));if(w>0)h=lerp(h,lerp(4,-2.5,(z-30)/30),w);
-  for(const f of FLAT){const d=Math.hypot(x-f.x,z-f.z);if(d<f.r+7)h=lerp(h,f.h,1-ss((d-f.r)/7))}}
+  for(const f of FLAT0){const d=Math.hypot(x-f.x,z-f.z);if(d<f.r+7)h=lerp(h,f.h,1-ss((d-f.r)/7))}}
  return h}
 const terrainH=(x,z)=>{let h=-6;for(let i=0;i<ISL.length;i++){const I=ISL[i];if(Math.abs(x-I.x)<I.r*1.3&&Math.abs(z-I.z)<I.r*1.3)h=Math.max(h,islH(I,x,z,i))}return h};
 ISL.forEach(I=>{let lo=0,hi=1.15;for(let k=0;k<30;k++){const m=(lo+hi)/2;(-5+(I.h+5)*(1-ss(m/1.15))>0)?lo=m:hi=m}I.shore=lo*I.r});
 let T=0;
 const waveH=(x,z)=>.55*Math.sin(x*.045+T*.9)+.35*Math.sin(z*.063+T*1.1)+.22*Math.sin((x+z)*.11+T*1.6)+.12*Math.sin((x-z)*.19+T*2.1);
-const PIER={x0:8.4,x1:11.6,z0:50,z1:86,y:1.3};
+const PIER={x0:10*IK-1.6,x1:10*IK+1.6,z0:50*IK,z1:86*IK,y:1.3};
 const onPier=(x,z)=>x>PIER.x0&&x<PIER.x1&&z>PIER.z0&&z<PIER.z1;
-const SLIP={x:1,z:42},DOCK={x:3,z:80},HOUSE_P={x:FLAT[0].x,z:FLAT[0].z},FARM_P={x:FLAT[1].x,z:FLAT[1].z},FIRE_P={x:-10,z:16},STALL_P={x:17,z:47};
+const SLIP={x:1*IK,z:42*IK},DOCK={x:3*IK,z:80*IK},HOUSE_P={x:FLAT[0].x,z:FLAT[0].z},FARM_P={x:FLAT[1].x,z:FLAT[1].z},FIRE_P={x:-10*IK,z:16*IK},STALL_P={x:17*IK,z:47*IK};
 const CHEST_P={x:ISL[1].x+7,z:ISL[1].z+4};const pirLeft=()=>ANIMALS.filter(a=>a.isl===1&&ANI[a.type].human&&!a.dead).length;
 const PORT=(()=>{const I=ISL[2],a=Math.atan2(-I.z,-I.x);return{x:I.x+Math.cos(a)*(I.shore+20),z:I.z+Math.sin(a)*(I.shore+20),a,land:{x:I.x+Math.cos(a)*(I.shore-6),z:I.z+Math.sin(a)*(I.shore-6)}}})();
 
@@ -346,13 +346,13 @@ function buildWorld(){
   g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeVertexNormals();
   const m=new THREE.Mesh(g,tmat);m.position.set(I.x,0,I.z);m.receiveShadow=true;scene.add(m)});
  /* 부두·조선대 */
- for(let z=PIER.z0;z<PIER.z1;z+=3){const d=inst('dock',1.5);d.scale.setScalar(1.2);d.position.set(10,-.27,z+1.5);scene.add(d)}
- for(let z=28;z<62;z+=1.6)for(const x of[-2.4,4.4]){const r=mesh(new THREE.BoxGeometry(.5,.35,1.7),M(0x6b4528));r.position.set(x,terrainH(x,z)+.15,z);scene.add(r)}
- put('bench',0,8,33,-.5).scale.setScalar(6);put('logs',0,-6,30,.3).scale.setScalar(3.5);put('resPlank',0,9,38,.4).scale.setScalar(6);
- yardSign=put('sign',0,7,30,-.4);yardSign.scale.setScalar(5);
- put('barrel',1.2,12,48,.3);put('crate',1.1,12.5,50.5,.6);
+ for(let z=PIER.z0;z<PIER.z1;z+=3){const d=inst('dock',1.5);d.scale.setScalar(1.2);d.position.set(10*IK,-.27,z+1.5);scene.add(d)}
+ for(let z=28*IK;z<62*IK;z+=1.6)for(const x of[-2.4*IK,4.4*IK]){const r=mesh(new THREE.BoxGeometry(.5,.35,1.7),M(0x6b4528));r.position.set(x,terrainH(x,z)+.15,z);scene.add(r)}
+ put('bench',0,8*IK,33*IK,-.5).scale.setScalar(6);put('logs',0,-6*IK,30*IK,.3).scale.setScalar(3.5);put('resPlank',0,9*IK,38*IK,.4).scale.setScalar(6);
+ yardSign=put('sign',0,7*IK,30*IK,-.4);yardSign.scale.setScalar(5);
+ put('barrel',1.2,12*IK,48*IK,.3);put('crate',1.1,12.5*IK,50.5*IK,.6);
  /* 집터 */
- houseG=new THREE.Group();houseG.position.set(HOUSE_P.x,FLAT[0].h,HOUSE_P.z);houseG.rotation.y=.35;scene.add(houseG);
+ houseG=new THREE.Group();houseG.position.set(HOUSE_P.x,FLAT[0].h,HOUSE_P.z);houseG.rotation.y=.35;houseG.scale.setScalar(1.75);scene.add(houseG);
  const ghost=new THREE.Mesh(new THREE.BoxGeometry(7.4,4.8,7.4),new THREE.MeshBasicMaterial({color:0x9fe3ff,wireframe:true,transparent:true,opacity:.25}));ghost.material.userData=NOOUT;ghost.position.y=2.4;ghost.name='ghost';houseG.add(ghost);
  for(let i=0;i<4;i++){const s=inst('resWood',0);s.scale.setScalar(5);s.position.set(-5+i*.1,0,5.5+i*.4);s.name='pile';houseG.add(s)}
  /* 모닥불 */
@@ -375,13 +375,13 @@ function buildWorld(){
  /* 해적 섬 */
  {const I=ISL[1];put('tower',0,I.x,I.z).scale.setScalar(2.2);put('wreck',0,I.x+30,I.z+36,.7,-1.5).scale.setScalar(1.3);put('flagP',0,I.x-8,I.z+6).scale.setScalar(2);put('chest',1.3,CHEST_P.x,CHEST_P.z,-.8);put('barrel',1.2,CHEST_P.x+2,CHEST_P.z-1.5);put('barrel',1.1,CHEST_P.x-1.8,CHEST_P.z+1.4);put('fire',0,I.x+3,I.z-6).scale.setScalar(5);put('tent',0,I.x-6,I.z-5,.7).scale.setScalar(6)}
  /* 해안 바위·야자수 */
- ISL.forEach((I,i)=>{for(let k=0;k<(i===0?14:7);k++){const a=rnd()*TAU,r=I.shore+(rnd()-.3)*6,x=I.x+Math.cos(a)*r,z=I.z+Math.sin(a)*r;
-  if(i===0&&Math.abs(x-4)<16&&z>20)continue;if(i===2&&Math.hypot(x-PORT.land.x,z-PORT.land.z)<18)continue;
+ ISL.forEach((I,i)=>{for(let k=0;k<(i===0?26:7);k++){const a=rnd()*TAU,r=I.shore+(rnd()-.3)*6,x=I.x+Math.cos(a)*r,z=I.z+Math.sin(a)*r;
+  if(i===0&&Math.abs(x-4*IK)<16*IK&&z>20*IK)continue;if(i===2&&Math.hypot(x-PORT.land.x,z-PORT.land.z)<18)continue;
   const o=put(['rocksA','rocksB','rocksC','rsA','rsB','rsC'][k%6],0,x,z,rnd()*TAU,-.6);o.scale.setScalar(.8+rnd()*.7)}
-  for(let k=0;k<(i===0?12:9);k++){const a=rnd()*TAU,r=I.shore*(.72+rnd()*.18),x=I.x+Math.cos(a)*r,z=I.z+Math.sin(a)*r;if(i===0&&(Math.abs(x-4)<18&&z>18||Math.hypot(x-STALL_P.x,z-STALL_P.z)<6))continue;
+  for(let k=0;k<(i===0?24:9);k++){const a=rnd()*TAU,r=I.shore*(.72+rnd()*.18),x=I.x+Math.cos(a)*r,z=I.z+Math.sin(a)*r;if(i===0&&(Math.abs(x-4*IK)<18*IK&&z>18*IK||Math.hypot(x-STALL_P.x,z-STALL_P.z)<6))continue;
    if(terrainH(x,z)<.8)continue;const o=put(['palmB','palmS','palmDB','palmDS'][k%4],0,x,z,rnd()*TAU,-.1);o.scale.setScalar(1.4+rnd()*.5)}});
  /* 자원 노드 */
- const avoid=(x,z)=>(Math.abs(x+2)<24&&z>18)||FLAT.some(f=>Math.hypot(x-f.x,z-f.z)<f.r+4)||Math.hypot(x-FIRE_P.x,z-FIRE_P.z)<5||Math.hypot(x-STALL_P.x,z-STALL_P.z)<7;
+ const avoid=(x,z)=>(Math.abs(x+2*IK)<24*IK&&z>18*IK)||FLAT.some(f=>Math.hypot(x-f.x,z-f.z)<f.r+4)||Math.hypot(x-FIRE_P.x,z-FIRE_P.z)<5||Math.hypot(x-STALL_P.x,z-STALL_P.z)<7;
  const place=(I,i,n,test,mk,type,minD=5)=>{let tries=0;while(n>0&&tries++<4000){const a=rnd()*TAU,r=Math.sqrt(rnd())*I.r*.78,x=I.x+Math.cos(a)*r,z=I.z+Math.sin(a)*r,h=terrainH(x,z);
   if(!test(h))continue;if(i===0&&avoid(x,z))continue;if(NODES.some(o=>Math.hypot(o.x-x,o.z-z)<minD))continue;
   const g=mk();g.position.set(x,h-.05,z);g.rotation.y=rnd()*TAU;scene.add(g);NODES.push({type,g,x,z,alive:true,t:0,base:g.scale.x});n--}};
@@ -390,14 +390,14 @@ function buildWorld(){
  const ore=()=>{const g=new THREE.Group(),o=inst(rnd()<.5?'ore':'ore2',0);o.scale.setScalar(4.2);g.add(o);
   for(let j=0;j<6;j++){const c=mesh(new THREE.OctahedronGeometry(.28,0),M(0xe0782f));c.position.set(rnd()*2-1,.5+rnd()*.9,rnd()*2-1);g.add(c)}return g};
  const flax=()=>{const g=new THREE.Group();for(let j=0;j<3;j++){const o=inst(['flowerP','grassL','flowerP'][j],0);o.scale.setScalar(4+rnd()*1.5);o.position.set(rnd()*1.4-.7,0,rnd()*1.4-.7);g.add(o)}return g};
- place(ISL[0],0,32,h=>h>1.8&&h<11,tree,'wood',5.5);
- place(ISL[0],0,9,h=>h>3&&h<14,stone,'stone');
- place(ISL[0],0,8,h=>h>5&&h<15,ore,'iron');
- place(ISL[0],0,11,h=>h>1.4&&h<7,flax,'fiber',4);
+ place(ISL[0],0,80,h=>h>1.8&&h<11,tree,'wood',5.5);
+ place(ISL[0],0,22,h=>h>3&&h<14,stone,'stone');
+ place(ISL[0],0,18,h=>h>5&&h<15,ore,'iron');
+ place(ISL[0],0,26,h=>h>1.4&&h<7,flax,'fiber',4);
  [1,2,3].forEach(i=>place(ISL[i],i,i===3?4:14,h=>h>1.6,tree,i===2?'wood':null,6));
  place(ISL[2],2,4,h=>h>2,ore,'iron');
  /* 장식 풀·꽃·버섯 */
- for(let k=0;k<70;k++){const a=rnd()*TAU,r=Math.sqrt(rnd())*ISL[0].shore*.92,x=Math.cos(a)*r,z=Math.sin(a)*r,h=terrainH(x,z);if(h<1.4||avoid(x,z))continue;
+ for(let k=0;k<200;k++){const a=rnd()*TAU,r=Math.sqrt(rnd())*ISL[0].shore*.92,x=Math.cos(a)*r,z=Math.sin(a)*r,h=terrainH(x,z);if(h<1.4||avoid(x,z))continue;
   const o=put(['grass','grassL','flowerR','flowerY','bush','mush','bushL','grassP'][k%8],0,x,z,rnd()*TAU,-.05);o.scale.setScalar(k%8===7?.9:3+rnd()*1.5);o.traverse(m=>{if(m.isMesh)m.castShadow=false})}
  /* 구름 */
  for(let i=0;i<16;i++){const g=new THREE.Group();for(let j=0;j<5;j++){const c=new THREE.Mesh(new THREE.IcosahedronGeometry(10+rnd()*10,0),M(0xffffff));c.position.set(j*14-28,(rnd()-.5)*6,(rnd()-.5)*12);c.scale.y=.5;g.add(c)}
@@ -426,9 +426,9 @@ function renderHouse(){houseG.userData.door=null;const keep=['ghost','pile'];[..
   const ridge=mesh(new THREE.BoxGeometry(.4,.4,D+.2),M(0x7a2f1c));ridge.position.y=.44+S+rh+.05;houseG.add(ridge)}
  if(st>=4){const c=inst('chimney',0);c.scale.setScalar(S*1.4);c.position.set(-S*.9,.44,-S*.6);houseG.add(c);
   const l=inst('lantern',0);l.scale.setScalar(2.2);l.position.set(1.2,.44+S*.75,1.5*S+.2);houseG.add(l)}
- if(st>=5){const b=inst('bed',0);b.scale.setScalar(4.2);b.position.set(S*.8,.47,-S*.7);b.rotation.y=Math.PI/2;houseG.add(b);
-  const w=inst('bench',0);w.scale.setScalar(5.5);w.position.set(-S*.9,.47,S*.6);houseG.add(w);
-  const c=inst('chest',0);c.scale.setScalar(1.1);c.position.set(S*.9,.47,S*.8);c.rotation.y=-Math.PI/2;houseG.add(c);
+ if(st>=5){const b=inst('bed',0);b.scale.setScalar(3.2);b.position.set(S*.8,.47,-S*.7);b.rotation.y=Math.PI/2;houseG.add(b);
+  const w=inst('bench',0);w.scale.setScalar(4);w.position.set(-S*.9,.47,S*.6);houseG.add(w);
+  const c=inst('chest',0);c.scale.setScalar(.8);c.position.set(S*.9,.47,S*.8);c.rotation.y=-Math.PI/2;houseG.add(c);
   const bn=inst('banner',0);bn.scale.setScalar(2.4);bn.position.set(-1.3,.44+S*.2,1.5*S+.1);bn.rotation.y=-Math.PI/2;houseG.add(bn)}
  houseG.updateMatrixWorld(true);lamp.position.copy(houseG.localToWorld(V(1.2,.44+2.45*.75+.4,1.5*2.45+1)))}
 const housePt=()=>houseG.localToWorld(V(0,0,1.5*2.45+1.6));
@@ -507,7 +507,7 @@ const ANI={deer:{n:'사슴',h:1.35,hp:2,walk:1.4,run:9,meat:3,hide:2},fox:{n:'�
 const HAN={Idle:'idle',Walk:'walk',Gallop:'sprint',Attack:'attack-melee-right',Death:'die',Eating:'idle'};const an=(a,n)=>ANI[a.type].human?HAN[n]:n;
 const DROP={pirate:()=>({gold:8+Math.floor(Math.random()*9),iron:1+Math.floor(Math.random()*2),wood:3,fiber:2}),captain:()=>({gold:40,iron:5,hide:3,cooked:2})};
 function spawnAnimal(type,isl=0,near){const I=ISL[isl];let x,z,t=0;do{const a=Math.random()*TAU,r=Math.sqrt(Math.random())*I.shore*.85;x=I.x+Math.cos(a)*r;z=I.z+Math.sin(a)*r}
- while(t++<60&&(terrainH(x,z)<2||(isl===0&&type==='wolf'&&z>-10)||(isl===0&&type==='pirate'&&(z>-38||terrainH(x,z)>4))||(isl===1&&Math.hypot(x-I.x,z-I.z)<6)||(PL&&Math.hypot(x-PL.x,z-PL.z)<30)||(isl===0&&Math.hypot(x-HOUSE_P.x,z-HOUSE_P.z)<14)));
+ while(t++<60&&(terrainH(x,z)<2||(isl===0&&type==='wolf'&&z>-10*IK)||(isl===0&&type==='pirate'&&(z>-38*IK||terrainH(x,z)>4))||(isl===1&&Math.hypot(x-I.x,z-I.z)<6)||(PL&&Math.hypot(x-PL.x,z-PL.z)<30)||(isl===0&&Math.hypot(x-HOUSE_P.x,z-HOUSE_P.z)<14)));
  const D0=ANI[type],mk0=D0.models?D0.models[Math.floor(Math.random()*D0.models.length)]:type;const c=makeChar(mk0,D0.h);c.o.position.set(x,terrainH(x,z),z);scene.add(c.o);play(c,D0.human?'idle':'Idle');
  if(D0.human){const hd=c.o.getObjectByName('head');if(hd){if(type==='captain'){const hat=mesh(new THREE.ConeGeometry(.3,.16,3),M(0x1d1a1a),false);hat.position.y=.36;hat.scale.set(1.1,1,1.1);hd.add(hat);const bd=mesh(new THREE.CylinderGeometry(.24,.25,.05,10),M(0xf3c64b),false);bd.position.y=.29;hd.add(bd)}
   else{const bn=mesh(new THREE.CylinderGeometry(.215,.215,.09,12),M(0xc8323c),false);bn.position.y=.3;hd.add(bn);const kn=mesh(new THREE.SphereGeometry(.06,6,5),M(0xc8323c),false);kn.position.set(0,.29,-.22);hd.add(kn)}}}
@@ -541,9 +541,9 @@ function hurtPlayer(n,src){if(PL.dead||PL.aboard)return;if(src&&ANI[src.type]?.h
  if(PL.hp<=0){PL.hp=0;PL.dead=true;PL.deadT=0;play(PL.c,'die',.1,true);toast('쓰러졌습니다… 잠시 후 깨어납니다')}}
 function unstuck(){if(!PL||PL.dead)return;
  if(PL.aboard&&G.launched&&PS.state==='float'){PS.x=DOCK.x;PS.z=DOCK.z;PS.h=0;PS.v=0;PS.sail=0;toast('배가 부두 앞으로 옮겨졌습니다')}
- else{if(PL.aboard){PL.aboard=false;scene.add(PL.c.o);dist=11}const p=G.house>=5?housePt():V(4,0,30);PL.x=p.x;PL.z=p.z;PL.y=terrainH(p.x,p.z)+.2;PL.vy=0;PL.swim=false;PL.gather=0;play(PL.c,'idle');toast(G.house>=5?'집 앞으로 탈출했습니다':'조선소 천막 앞으로 탈출했습니다')}
+ else{if(PL.aboard){PL.aboard=false;scene.add(PL.c.o);dist=11}const p=G.house>=5?housePt():V(4*IK,0,30*IK);PL.x=p.x;PL.z=p.z;PL.y=terrainH(p.x,p.z)+.2;PL.vy=0;PL.swim=false;PL.gather=0;play(PL.c,'idle');toast(G.house>=5?'집 앞으로 탈출했습니다':'조선소 천막 앞으로 탈출했습니다')}
  ANIMALS.forEach(a=>{if(a.state==='chase')a.state='wander'});save()}
-function respawnPlayer(){const p=G.house>=5?housePt():V(4,0,30);PL.x=p.x;PL.z=p.z;PL.y=terrainH(p.x,p.z);PL.vy=0;PL.hp=70;PL.dead=false;PL.swim=false;play(PL.c,'idle');
+function respawnPlayer(){const p=G.house>=5?housePt():V(4*IK,0,30*IK);PL.x=p.x;PL.z=p.z;PL.y=terrainH(p.x,p.z);PL.vy=0;PL.hp=70;PL.dead=false;PL.swim=false;play(PL.c,'idle');
  ANIMALS.forEach(a=>{if(a.state==='chase')a.state='wander'});toast(G.house>=5?'집에서 깨어났습니다':'조선소 천막에서 깨어났습니다')}
 function eat(){if(PL.hp>=100){toast('배가 부릅니다');return}
  if(G.res.cooked>0){G.res.cooked--;PL.hp=Math.min(100,PL.hp+35);toast('구운 고기 냠냠 +35')}
@@ -680,7 +680,7 @@ function turtleRow(){if(G.turtle)return stRow('거북선 개조','철갑 지붕�
  const ok=G.up.hull>=3,c=TCOST;return stRow('🐢 거북선 개조','철갑 지붕(받는 포격 피해 절반 이하), 내구도 +120, 현측 대포 +1, 용머리 포(Space)',ok?costTxt(c):'선체 보강 Lv.3 필요',ok?`<button data-a="turtle" ${canPay(c)?'':'disabled'}>개조</button>`:'',ok?'':'',!ok||!canPay(c))}
 function repair(){const miss=shipMax()-PS.hp;if(miss<=0){toast('수리할 곳이 없어요');return}const use=Math.min(Math.ceil(miss/6),G.res.wood);if(!use){toast('나무가 부족해요');return}
  G.res.wood-=use;PS.hp=Math.min(shipMax(),PS.hp+use*6);toast(`수리 완료 (나무 -${use})`);save();renderRes()}
-function placeSlip(){PS.x=SLIP.x;PS.z=SLIP.z;PS.h=0;const y=lerp(4,-2.5,(SLIP.z-30)/30);PS.y=y+.15-SHIP_Y;const g=PS.model.g;g.position.set(PS.x,PS.y,PS.z);g.rotation.set(.21,0,0);setClip(G.stage)}
+function placeSlip(){PS.x=SLIP.x;PS.z=SLIP.z;PS.h=0;const y=lerp(4,-2.5,(SLIP.z/IK-30)/30);PS.y=y+.15-SHIP_Y;const g=PS.model.g;g.position.set(PS.x,PS.y,PS.z);g.rotation.set(.21/IK,0,0);setClip(G.stage)}
 let launchT=0;function launch(){if(G.stage<5||G.launched)return;PS.state='launching';launchT=0;toast('진수식! 배가 미끄러져 내려갑니다');sHit(null)}
 
 /* ================= 포격 ================= */
@@ -743,7 +743,7 @@ function updateSky(){const p=phase(),el=-Math.cos(p*TAU),az=p*TAU;SUN.set(Math.s
  const ln=G.house>=4?nightV*30:0;lamp.intensity=ln;lamp2.intensity=nightV*25+4}
 
 /* ================= 메인 업데이트 ================= */
-const tmp=V(0,0,0),focus=V(2,6,44);
+const tmp=V(0,0,0),focus=V(2*IK,6,44*IK);
 const rings=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.RingGeometry(4,5,32),new THREE.MeshBasicMaterial({color:0x9fe3ff,transparent:true,opacity:.6,depthWrite:false,side:THREE.DoubleSide}));m.material.userData=NOOUT;m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m);return m});
 function onKey(c){
  if(c==='KeyH'){if(menuOpen)closeMenu();const h=$('help');h.hidden=!h.hidden;paused=!h.hidden;return}
@@ -755,7 +755,7 @@ function onKey(c){
  if(c==='Digit1'||c==='Digit2'||c==='Digit3'){G.sel=['corn','carrot','pumpkin'][+c.slice(5)-1];renderRes();return}
  if(c==='KeyF'){
   if(PL.aboard){if(PS.v>5){toast('속도를 줄여야 내릴 수 있어요 (S로 돛 내리기)');return}endFish();PL.aboard=false;scene.add(PL.c.o);PS.sail=0;dist=11;PL.vy=0;
-   if(Math.hypot(PS.x-DOCK.x,PS.z-DOCK.z)<35){PL.x=10;PL.z=78;PL.y=PIER.y+.11;PL.h=Math.PI;toast('부두에 내렸습니다')}
+   if(Math.hypot(PS.x-DOCK.x,PS.z-DOCK.z)<35){PL.x=10*IK;PL.z=78*IK;PL.y=PIER.y+.11;PL.h=Math.PI;toast('부두에 내렸습니다')}
    else if(Math.hypot(PS.x-PORT.x,PS.z-PORT.z)<40){PL.x=PORT.land.x+Math.cos(PORT.a)*10;PL.z=PORT.land.z+Math.sin(PORT.a)*10;PL.y=1.4;PL.h=PORT.a+Math.PI;toast('갈매기섬 부두에 내렸습니다')}
    else{const ch=Math.cos(PS.h),sh=Math.sin(PS.h);PL.x=PS.x+ch*(HW+2.5);PL.z=PS.z-sh*(HW+2.5);PL.y=PS.y+DECK_Y;PL.vy=4;PL.h=PS.h+Math.PI/2;toast('바다로 뛰어들었습니다! 배 옆에서 F로 다시 오를 수 있어요')}
    play(PL.c,'idle')}
@@ -769,7 +769,7 @@ function onKey(c){
   if(c==='KeyT'){if(Math.hypot(PS.x-PORT.x,PS.z-PORT.z)<40)openMenu('port');else if(Math.hypot(PS.x-DOCK.x,PS.z-DOCK.z)<35)openMenu('market');else toast('항구 근처에서 열 수 있어요')}
   return}
  if(c==='KeyR'){eat();return}
- if(c==='Space'){if(PL.swim&&PL.x>6.4&&PL.x<13.6&&PL.z>PIER.z0&&PL.z<PIER.z1+2){PL.x=clamp(PL.x,9,11);PL.z=clamp(PL.z,PIER.z0+.5,PIER.z1-.5);PL.y=PIER.y+.11;PL.vy=0;PL.swim=false;toast('부두로 올라왔습니다')}
+ if(c==='Space'){if(PL.swim&&PL.x>PIER.x0-2&&PL.x<PIER.x1+2&&PL.z>PIER.z0&&PL.z<PIER.z1+2){PL.x=clamp(PL.x,PIER.x0+.6,PIER.x1-.6);PL.z=clamp(PL.z,PIER.z0+.5,PIER.z1-.5);PL.y=PIER.y+.11;PL.vy=0;PL.swim=false;toast('부두로 올라왔습니다')}
   else if(PL.swim)PL.vy=3.5;else if(PL.grounded){PL.vy=7.5;PL.jumps=1;play(PL.c,'jump',.08,true)}else if((PL.jumps||0)<2&&!PL.aboard){PL.vy=7;PL.jumps=2;play(PL.c,'jump',.05,true);for(let i=0;i<6;i++)puff(V(PL.x,PL.y+.1,PL.z),{c:0xffffff,s:.5,v:V(rv(3),-.5,rv(3)),life:.45,op:.8})}return}
  if(c==='KeyE'){const it=findInteract();PL.eHeld=true;if(it&&it.k!=='node'&&it.k!=='corpse')interact(it);return}}
 
@@ -822,7 +822,7 @@ function update(dt){updateDoor(dt);updateFish(dt);updateFlame(dt);if(G.gun&&drag
  updateArrows(dt);
  if((T*2|0)!==((T-dt)*2|0))renderPlots();
  if(PS.state==='launching'){launchT+=dt;const t=ss(launchT/4.5),g=PS.model.g;PS.x=lerp(SLIP.x,DOCK.x,t);PS.z=lerp(SLIP.z,DOCK.z,t);
-  const yr=lerp(4,-2.5,(Math.min(PS.z,60)-30)/30)+.15-SHIP_Y,w=waveH(PS.x,PS.z);PS.y=Math.max(w,lerp(yr,w,ss((PS.z-55)/18)));g.position.set(PS.x,PS.y,PS.z);g.rotation.set(.21*(1-ss((PS.z-55)/18)),0,0);
+  const yr=lerp(4,-2.5,(Math.min(PS.z,60*IK)/IK-30)/30)+.15-SHIP_Y,w=waveH(PS.x,PS.z);PS.y=Math.max(w,lerp(yr,w,ss((PS.z-55*IK)/(18*IK))));g.position.set(PS.x,PS.y,PS.z);g.rotation.set(.21/IK*(1-ss((PS.z-55*IK)/(18*IK))),0,0);
   if(PS.z>56&&!PS.splashed){PS.splashed=1;splash(V(PS.x,0,PS.z+5),1);splash(V(PS.x-3,0,PS.z),1);splash(V(PS.x+3,0,PS.z),1);sSplash(V(PS.x,0,PS.z))}
   if(launchT>4.6){PS.state='float';G.launched=true;PS.hp=shipMax();rebuildPS();save();toast('진수 성공! 부두에서 F로 승선하세요');sGood();renderRes()}}
  if(PS.state==='float'){
@@ -917,10 +917,10 @@ async function boot(d){
  updateSky();
  try{await loadAll()}catch(e){$('go').textContent='모델을 불러오지 못했습니다. 새로고침해 주세요.';console.error(e);return}
  buildWorld();renderHouse();
- PL={x:6,z:32,y:0,vy:0,h:Math.PI*.9,aboard:false,gather:0,swim:false,grounded:true,hp:G.php||100,dead:false,actT:0,shootT:0,eHeld:false,c:makeChar('hero',1.8)};scene.add(PL.c.o);play(PL.c,'idle');
+ PL={x:6*IK,z:32*IK,y:0,vy:0,h:Math.PI*.9,aboard:false,gather:0,swim:false,grounded:true,hp:G.php||100,dead:false,actT:0,shootT:0,eHeld:false,c:makeChar('hero',1.8)};scene.add(PL.c.o);play(PL.c,'idle');
  PS=newShip(false);PS.state='slip';rebuildPS();
  if(G.launched){PS.state='float';PS.x=DOCK.x;PS.z=DOCK.z;PS.hp=clamp(G.hp||shipMax(),1,shipMax())}else placeSlip();
- [['deer',0],['deer',0],['deer',0],['deer',0],['alpaca',0],['alpaca',0],['fox',0],['fox',0],['wolf',0],['wolf',0],['deer',2],['deer',2],['alpaca',2],['pirate',0],['pirate',0],['captain',1],['pirate',1],['pirate',1],['pirate',1],['pirate',1],['pirate',1]].forEach(([t,i])=>spawnAnimal(t,i));
+ [['deer',0],['deer',0],['deer',0],['deer',0],['deer',0],['deer',0],['deer',0],['alpaca',0],['alpaca',0],['alpaca',0],['alpaca',0],['fox',0],['fox',0],['fox',0],['wolf',0],['wolf',0],['wolf',0],['wolf',0],['pirate',0],['deer',2],['deer',2],['alpaca',2],['pirate',0],['pirate',0],['captain',1],['pirate',1],['pirate',1],['pirate',1],['pirate',1],['pirate',1]].forEach(([t,i])=>spawnAnimal(t,i));
  renderPlots();renderRes();
  $('go').disabled=false;$('go').textContent=G.stage||G.launched||G.house?'이어서 하기':'개척 시작';$('loadmsg').textContent='PC 키보드·마우스 전용 · 진행 상황은 이 브라우저에 자동 저장';
  if(!window.__test)requestAnimationFrame(loop)}
