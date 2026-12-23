@@ -18,7 +18,7 @@ button:disabled{background:#4a5a62;color:#9fb0b8;cursor:not-allowed}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .hud{position:fixed;pointer-events:none;z-index:2}
 #res{top:12px;left:12px;display:flex;flex-direction:column;gap:5px;max-width:calc(50vw - min(220px,16vw) - 24px)}
-#res .row{display:flex;gap:6px;flex-wrap:wrap}
+#res .row{display:flex;gap:6px;flex-wrap:wrap}#res .rbag{cursor:pointer;pointer-events:auto;font-size:12px;opacity:.85}#res .rbag kbd{font-size:10px}#resPop{display:flex;flex-direction:column;gap:4px;align-items:flex-start}#res .rpop{animation:rpin .25s ease-out;transition:opacity .4s,transform .4s}#res .rpop.out{opacity:0;transform:translateX(-12px)}#res .rpop b{margin-left:4px;font-size:12px}#res .rpop b.up{color:#7dff8a}#res .rpop b.dn{color:#ff8a7a}@keyframes rpin{from{opacity:0;transform:translateX(-14px)}}.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin:4px 0 10px}.rgrid .chip{justify-content:space-between}.rgrid .chip span{display:flex;align-items:center;gap:5px}
 .chip{display:flex;align-items:center;gap:5px;background:var(--panel);padding:4px 11px 4px 6px;border-radius:999px;font-weight:700;font-size:14px}
 .chip i{width:16px;height:16px;border-radius:50%;display:inline-block;border:2px solid rgba(255,255,255,.35)}
 #obj{top:12px;left:50%;transform:translateX(-50%);background:var(--panel);padding:8px 16px;border-radius:14px;text-align:center;width:min(440px,32vw);border-bottom:3px solid var(--acc)}
@@ -172,7 +172,7 @@ body.hd2d #buffs span{border-radius:2px;border:2px solid #c9a15a}
     <div id="loadbar"><i></i></div>
     <div id="loadmsg">3D 모델 불러오는 중 · PC 키보드·마우스 전용 · 자동 저장</div>
   </div>
-  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · <b id="ver">버전 2026.12.23-2214</b></div>
+  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · <b id="ver">버전 2026.12.23-2217</b></div>
 </div>
 
 <div id="res" class="hud" hidden></div>
@@ -1156,8 +1156,10 @@ function showGun(){if(!PL)return;if(curW().magic){showStaff();return}setTool(PL.
 function equip(id,quiet){const A2=arms(),old=curItem();if(old)old.a=MAG.n;A2.eq=id;const it=curItem(),W=curW();MAG.max=W.mag||0;MAG.n=it?(it.a??MAG.max):0;MAG.n=Math.min(MAG.n,MAG.max);MAG.rl=0;MAG.rt=W.rl;
  if(PL&&PL.c.tools){if(it&&AIM.on)showGun();else if(!it)setTool(PL.c,null)}if(!quiet)toast(`${W.ic} ${wname(it)} 장착`)}
 function cycleWeapon(){const A2=arms(),ids=[0,...A2.inv.map(i=>i.id)];const k=ids.indexOf(A2.eq);equip(ids[(k+1)%ids.length]);sfx('equip',null,{v:.5})}
+function resGrid(){const c=k=>{const r=RES.find(x=>x[0]===k);return`<div class="chip"><span><i style="background:${r[2]}"></i>${r[1]}</span><b>${G.res[k]||0}</b></div>`};
+ return`<h3>재료</h3><p class="sub">건축·제작</p><div class="rgrid">${['wood','stone','iron','fiber','hide','parts'].map(c).join('')}</div><p class="sub">식량·작물</p><div class="rgrid">${['meat','fish','cooked','corn','carrot','pumpkin'].map(c).join('')}</div><p class="sub">씨앗</p><div class="rgrid">${Object.keys(CROPS).map(k=>`<div class="chip"><span>🌱 ${CROPS[k].n}</span><b>${G.seeds[k]||0}</b></div>`).join('')}</div>`}
 function armsMenu(){const A2=arms(),eqI=curItem();const st=W=>`피해 ${(W.dmg*W.pel).toFixed(1)}${W.pel>1?` (${W.pel}발)`:''} · 연사 ${(1/W.rate).toFixed(1)}/초${W.mag?` · 탄창 ${W.mag}`:''}`;
- let h=`<p class="sub">부품 ${G.res.parts||0}개 · X로 무기 바꾸기 · 해적을 약탈하면 무기와 부품이 나옵니다</p>`;
+ let h=`<p class="sub">금화 ${G.res.gold} · 부품 ${G.res.parts||0}개 · X로 무기 바꾸기 · 해적을 약탈하면 무기와 부품이 나옵니다</p>`;
  h+=`<h3>근접 무기 (Q)</h3>`+(G.saber?stRow('<span style="color:#60d8ff">⚡ 광선검</span> (사용 중)','Q 근접 공격 피해 5, 넓은 범위 · Z 회오리 베기에도 적용 · 생존전 완주 보상','','','done'):'')+(G.sword?stRow(`🗡 커틀러스${G.saber?'':' (사용 중)'}`,'Q 근접 공격 피해 2','','',G.saber?'':'done'):'')+(!G.saber&&!G.sword?stRow('👊 주먹 (사용 중)','Q 근접 공격 피해 1 · 결투의 섬 생존전 10웨이브를 버티면 광선검','','','done'):'')+`<h3>원거리 무기</h3>`;
  h+=stRow(`🏹 활${A2.eq===0?' (장착 중)':''}`,st(wstat(null))+' · 탄약 무한','',A2.eq===0?'':`<button data-a="eq:0">장착</button>`,A2.eq===0?'done':'');
  for(const it of A2.inv){const W=wstat(it),on=it.id===A2.eq,ml=Object.values(it.m).reduce((a,b)=>a+b,0);
@@ -1489,7 +1491,7 @@ function renderMenu(){const k=menuOpen;let t='',s='',h='';
  else if(k==='port'){t='갈매기섬 교역소';s='먼 바다를 건너온 특산품은 비싸게 팔립니다';
   h=stRow('바람섬 특산품 상자',`배에 실린 상자 ${G.cargo}개 · 지금까지 ${G.trips}회 교역`,`개당 ${CRATE_SELL} 금화`,`<button data-a="sellcrate" ${G.cargo>0?'':'disabled'}>모두 팔기</button>`)+
   Object.entries(PRICE).map(([r,p])=>stRow(RN[r],`보유 ${G.res[r]}개`,`개당 ${p+2} 금화`,`<button data-a="psell:${r}" ${G.res[r]>0?'':'disabled'}>모두 팔기</button>`)).join('')}
- else if(k==='arms'){t='가방';s='';h=foodRows()+'<h3>무기</h3>'+armsMenu()}
+ else if(k==='arms'){t='가방';s='';h=resGrid()+foodRows()+'<h3>무기</h3>'+armsMenu()}
  else if(k==='skills'){t='레벨과 스킬';s='';h=skillMenu()}
  else if(k==='cook'){t='모닥불 요리';s='';h=cookMenu()}
  else if(k==='camp'){t='⛺ 전투 캠프';s='';h=CAMP?campMenu():''}
@@ -2504,8 +2506,12 @@ function camUpdate(dt){
  const sd=SUN.y>0?SUN:V(-SUN.x,-SUN.y,-SUN.z);sunL.position.copy(focus).addScaledVector(sd,250);sunL.target.position.copy(focus)}
 
 /* ================= HUD ================= */
+let RESPREV=null;const RPOP={};
+function resPop(k,d){const r=RES.find(x=>x[0]===k);if(!r)return;let p=RPOP[k];if(!p){const el=document.createElement('div');el.className='chip rpop';$('resPop').appendChild(el);p=RPOP[k]={el,d:0}}p.d+=d;p.el.innerHTML=`<i style="background:${r[2]}"></i>${r[1]} ${G.res[k]}<b class="${p.d>0?'up':'dn'}">${p.d>0?'+':''}${p.d}</b>`;p.el.classList.remove('out');clearTimeout(p.t);p.t=setTimeout(()=>{p.el.classList.add('out');p.t=setTimeout(()=>{p.el.remove();delete RPOP[k]},400)},2600)}
 function renderRes(){const chip=k=>{const r=RES.find(x=>x[0]===k);return`<div class="chip"><i style="background:${r[2]}"></i>${r[1]} ${G.res[k]}</div>`};
- $('res').innerHTML=`<div class="row">${['wood','stone','iron','fiber','hide','gold','parts'].map(chip).join('')}</div><div class="row">${['meat','fish','cooked','corn','carrot','pumpkin'].map(chip).join('')}</div>`;
+ if(!$('resMain')){$('res').innerHTML=`<div class="row" id="resMain"></div><div id="resPop"></div>`;}
+ $('resMain').innerHTML=chip('gold')+`<div class="chip rbag" title="가방(I)에서 모든 재료 보기">🎒 재료 <kbd>I</kbd></div>`;$('resMain').querySelector('.rbag').onclick=()=>{if(!menuOpen&&started)openMenu('arms')};
+ const cur={...G.res};if(RESPREV){for(const[k]of RES){if(k==='gold')continue;const d=(cur[k]||0)-(RESPREV[k]||0);if(d)resPop(k,d)}}RESPREV=cur;
  document.querySelectorAll('#seeds span').forEach(s=>{s.classList.toggle('on',s.dataset.s===G.sel);s.textContent=`${'123'['corn carrot pumpkin'.split(' ').indexOf(s.dataset.s)]} ${CROPS[s.dataset.s].n} ${G.seeds[s.dataset.s]}`})}
 const mapC=$('map').getContext('2d');
 function objective(){
@@ -2560,7 +2566,7 @@ function frame(now){let dt=Math.min((now-last)/1000,.05);if(HSTOP>0){HSTOP-=dt;d
  if(!started||paused){if(PS.state==='float')floatShip(PS,dt);EN.forEach(e=>floatShip(e,dt))}
  updateSky();updateFx(paused?0:dt);camUpdate(dt);if(window.__camOv)window.__camOv(cam);if(started)hud();if(HD.on&&COMP)renderStyle(dt);else FX.render(scene,cam)}
 function loop(now){requestAnimationFrame(loop);frame(now)}
-window.__hit=(a,d)=>hitAnimal(a,d);window.__W={deathFx,KX,DEB,rainStart,MAGI,SPELLS,castMagic,freezeA,giveStaff,STASH_P,stashAction,stashUsed,DRIFT,WRK,driftSpawn,mapPiece,wreckSpawn,endlessStart,ORBS,ECH,AUTO,orbDrop,campPlace,cookDish,grillStart,CAMPf:()=>CAMP,COOKf:()=>COOK,campHurt,suBoom,DRG,suStart,suGain,krBall,explode,krFirst,chgStart,chgEnd,KR,krStart,krEnd,krLeg,krWeak,spawnWave,RAID,raidStart,raidEnd,raidNear,perkOpen,perkPick,perkHit,rollBomb,WPK:()=>WPK,setTool,showGun,mailAdd,MAIL_P,PORTALS,usePortal,WAVE,waveStart,nextWave,CMB,ult,BARRELS,blowBarrel,ARENA,waveSpawn,melee};window.__B3=THREE.Box3;window.__th=terrainH;window.__AR=ARROWS;window.__aw=addWeapon;window.__eq=equip;window.__step=(n,dt)=>{for(let i=0;i<n;i++){last-=dt*1000;frame(last+dt*1000)}};
+window.__hit=(a,d)=>hitAnimal(a,d);window.__W={renderRes,deathFx,KX,DEB,rainStart,MAGI,SPELLS,castMagic,freezeA,giveStaff,STASH_P,stashAction,stashUsed,DRIFT,WRK,driftSpawn,mapPiece,wreckSpawn,endlessStart,ORBS,ECH,AUTO,orbDrop,campPlace,cookDish,grillStart,CAMPf:()=>CAMP,COOKf:()=>COOK,campHurt,suBoom,DRG,suStart,suGain,krBall,explode,krFirst,chgStart,chgEnd,KR,krStart,krEnd,krLeg,krWeak,spawnWave,RAID,raidStart,raidEnd,raidNear,perkOpen,perkPick,perkHit,rollBomb,WPK:()=>WPK,setTool,showGun,mailAdd,MAIL_P,PORTALS,usePortal,WAVE,waveStart,nextWave,CMB,ult,BARRELS,blowBarrel,ARENA,waveSpawn,melee};window.__B3=THREE.Box3;window.__th=terrainH;window.__AR=ARROWS;window.__aw=addWeapon;window.__eq=equip;window.__step=(n,dt)=>{for(let i=0;i<n;i++){last-=dt*1000;frame(last+dt*1000)}};
 async function boot(d){
  try{const s=(d&&d.G)||JSON.parse(localStorage.getItem(KEY)||'null');if(s)Object.assign(G,s,{res:{...G.res,...s.res},seeds:{...G.seeds,...s.seeds},up:{...G.up,...s.up}});if(s&&!s.gid)window.__legacySave=1}catch(e){}if(!G.gid){G.gid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);if(window.__legacySave){G.gidLegacy=1;try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}}
  updateSky();
