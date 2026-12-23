@@ -93,7 +93,7 @@ body.hd2d #bnt{border-radius:3px;border:3px solid #c9a15a;box-shadow:0 0 0 2px #
 #combo{position:fixed;right:24px;top:46%;font-size:34px;font-weight:900;color:#ffcf3a;text-shadow:0 3px 0 #7a2b00,0 0 14px rgba(255,140,0,.7);z-index:3;pointer-events:none;transition:transform .08s;font-style:italic}
 #combo small{display:block;font-size:13px;color:#fff;text-shadow:0 1px 2px #000;font-style:normal}
 #mana{margin:5px 0 2px;font-size:12px}#mana .mrow{display:flex;align-items:center;gap:8px}#mana .ub{flex:1;height:8px;background:rgba(0,0,0,.55);border:1px solid #6fb7ff}#mana .ub i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3a7bff,#9fe8ff)}
-#msl{display:flex;gap:4px;margin-top:4px}#msl span{position:relative;flex:1;text-align:center;padding:2px 0;background:rgba(0,0,0,.4);border:1px solid rgba(242,232,207,.25);font-size:15px}#msl span.on{border-color:#ffe07a;box-shadow:0 0 6px #ffe07a88}#msl span.lock{opacity:.4}#msl b{position:absolute;left:2px;top:0;font-size:9px}#msl i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);font-style:normal;font-size:11px}#mana .mh{opacity:.7;font-size:10px}
+#msl{display:flex;gap:4px;margin-top:4px}#msl span{position:relative;flex:1;text-align:center;padding:2px 0;background:rgba(0,0,0,.4);border:1px solid rgba(242,232,207,.25);font-size:15px}#msl span.on{border-color:#ffe07a;box-shadow:0 0 6px #ffe07a88}#msl span.lock{opacity:.4}#msl b{position:absolute;left:2px;top:0;font-size:9px}#msl i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);font-style:normal;font-size:11px}#mana .mh{opacity:.7;font-size:10px}#mana .urow{margin-top:4px}#mana .urow .ub{border-color:#ff8a3a}#mana .urow i{background:linear-gradient(90deg,#ff5a1a,#ffd23a)}#mana.ufull .urow .ub{box-shadow:0 0 8px #ffb03a;animation:upulse .6s infinite alternate}@keyframes upulse{to{box-shadow:0 0 16px #ffd23a}}
 #ult{display:flex;align-items:center;gap:8px;margin:5px 0 2px;font-size:12px}
 #ult .ub{flex:1;height:8px;background:rgba(0,0,0,.55);border:1px solid #c9a15a;margin-top:2px}#ult i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7a1a,#ffd23a)}
 #ult.full .ub{box-shadow:0 0 12px #ffb020;animation:ulp .5s infinite alternate}@keyframes ulp{to{box-shadow:0 0 22px #ffd040}}
@@ -172,18 +172,18 @@ body.hd2d #buffs span{border-radius:2px;border:2px solid #c9a15a}
     <div id="loadbar"><i></i></div>
     <div id="loadmsg">3D 모델 불러오는 중 · PC 키보드·마우스 전용 · 자동 저장</div>
   </div>
-  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · <b id="ver">버전 2026.12.23-2122</b></div>
+  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · <b id="ver">버전 2026.12.23-2157</b></div>
 </div>
 
 <div id="res" class="hud" hidden></div>
 <div id="obj" class="hud" hidden><b id="objT"></b><span id="objD"></span></div>
 <div id="wind" class="hud" hidden><div id="dial"><div id="warrow"></div></div>바람<span id="clock"></span></div>
-<div id="topbtns" hidden><button id="loginBtn" hidden>Google 로그인</button><button id="styleBtn">화풍</button><button id="armsBtn">가방 I</button><button id="skBtn">스킬 K</button><button id="lookBtn">꾸미기 C</button><button id="fillBtn">재료 채우기</button><button id="unstuckBtn">탈출 Y</button><button id="helpBtn">조작법 H</button><button id="muteBtn">소리 M</button></div>
+<div id="topbtns" hidden><button id="loginBtn" hidden>Google 로그인</button><button id="styleBtn">화풍</button><button id="fxqBtn">이펙트: 높음</button><button id="armsBtn">가방 I</button><button id="skBtn">스킬 K</button><button id="lookBtn">꾸미기 C</button><button id="fillBtn">재료 채우기</button><button id="unstuckBtn">탈출 Y</button><button id="helpBtn">조작법 H</button><button id="muteBtn">소리 M</button></div>
 <div id="hpbox" class="hud box" hidden>
   <div class="row"><span id="lvT" style="color:#ffd08a;font-weight:700">Lv.1</span><span style="flex:1;margin:6px 0 0 10px"><span class="xpbar"><i id="xpB"></i></span></span></div>
   <div class="row"><span>체력</span><span id="phpT"></span></div>
   <div class="bar"><i id="phpB"></i></div>
-  <div id="mana" hidden><div class="mrow"><b id="mel">🔥 화염</b><div class="ub"><i id="mnf"></i></div><small id="mnt"></small></div><div id="msl"></div><small class="mh"><kbd>L</kbd> 화염/빙결 · <kbd>1</kbd>~<kbd>4</kbd> 마법 선택</small></div>
+  <div id="mana" hidden><div class="mrow"><b id="mel">🔥 화염</b><div class="ub"><i id="mnf"></i></div><small id="mnt"></small></div><div id="msl"></div><div class="mrow urow"><b>☄ 운석우 <kbd>N</kbd></b><div class="ub"><i id="mur"></i></div></div><small class="mh"><kbd>L</kbd> 화염/빙결 · <kbd>1</kbd>~<kbd>4</kbd> 마법 선택</small></div>
 <div id="ult" hidden><span>광폭화 <kbd>N</kbd></span><div class="ub"><i id="ulf"></i></div></div>
   <div class="row"><span><kbd>R</kbd> 먹기</span><span id="foodT"></span></div>
   <div id="seeds"><span data-s="corn">1 옥수수</span><span data-s="carrot">2 당근</span><span data-s="pumpkin">3 호박</span></div>
@@ -211,7 +211,7 @@ body.hd2d #buffs span{border-radius:2px;border:2px solid #c9a15a}
 <tr><td><kbd>Y</kbd></td><td>탈출 (끼었을 때 안전한 곳으로 이동)</td></tr>
 <tr><td>우클릭 누르고 있기</td><td>어깨 조준 (조준 중 좌클릭 = 정밀 사격, 머리 맞히면 2배)</td></tr>
 <tr><td><kbd>Q</kbd></td><td>근접 공격 (주먹 3연타, 커틀러스가 있으면 칼 3연베기, 마지막 타격은 밀쳐내기)</td></tr>
-<tr><td><kbd>L</kbd> · <kbd>1</kbd>~<kbd>4</kbd></td><td>마법사 지팡이: 화염/빙결 전환 · 마법 선택 (레벨 5·10·15에 상위 마법)</td></tr><tr><td><kbd>I</kbd> · <kbd>X</kbd></td><td>무기 가방(장착·분해·부품 개조) · 무기 바꾸기</td></tr>
+<tr><td><kbd>L</kbd> · <kbd>1</kbd>~<kbd>4</kbd> · <kbd>N</kbd></td><td>마법사 지팡이: 화염/빙결 전환 · 마법 선택 (레벨 5·10·15에 상위 마법) · 게이지가 차면 궁극기 운석우</td></tr><tr><td><kbd>I</kbd> · <kbd>X</kbd></td><td>무기 가방(장착·분해·부품 개조) · 무기 바꾸기</td></tr>
 <tr><td><kbd>Shift</kbd> 두 번 · <kbd>V</kbd></td><td>구르기 (1초 무적)</td></tr>
 <tr><td><kbd>N</kbd></td><td>필살기 광폭화 (연속 처치로 게이지가 차면 10초간 탄창 무한·연사·피해 증가)</td></tr>
 <tr><td><kbd>K</kbd> · <kbd>Z</kbd></td><td>레벨과 스킬 · 회오리 베기(스킬을 배운 뒤)</td></tr>
@@ -394,7 +394,7 @@ const FXT=(()=>{const mk=(f,n=64)=>{const c=document.createElement('canvas');c.w
   glow:mk((x,n)=>{x.fillStyle=rg(x,32,32,32,[[0,'rgba(255,255,255,1)'],[.15,'rgba(255,255,255,.9)'],[.4,'rgba(255,255,255,.35)'],[1,'rgba(255,255,255,0)']]);x.fillRect(0,0,64,64)})}})();
 const PT=[];
 const MARK=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#f3c64b';x.beginPath();x.arc(32,32,28,0,7);x.fill();x.lineWidth=5;x.strokeStyle='#062b3b';x.stroke();x.fillStyle='#062b3b';x.font='900 34px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('E',32,34);return new THREE.CanvasTexture(c)})();
-function puff(p,o){if(PT.length>420){const q=PT.shift();scene.remove(q.m);q.m.material.dispose()}
+function puff(p,o){if(o.tx&&window.__fxLow&&Math.random()<.5)return;if(PT.length>420){const q=PT.shift();scene.remove(q.m);q.m.material.dispose()}
  const mt=new THREE.SpriteMaterial({map:(o.tx&&FXT[o.tx])||ptex,color:o.c,transparent:true,depthWrite:false,opacity:o.op??1,blending:o.add?THREE.AdditiveBlending:THREE.NormalBlending});mt.userData=NOOUT;if(o.rot!==undefined)mt.rotation=o.rot===true?Math.random()*TAU:o.rot;
  const m=new THREE.Sprite(mt);m.position.copy(p);m.scale.setScalar(o.s);scene.add(m);PT.push({m,v:o.v||V(0,0,0),g:o.g||0,life:o.life,t:0,grow:o.grow||0,s:o.s,op:o.op??1,sp:o.sp||0,c1:o.c2!==undefined?new THREE.Color(o.c):null,c2:o.c2!==undefined?new THREE.Color(o.c2):null})}
 function splash(p,big){for(let i=0;i<(big?14:8);i++)puff(p,{c:0xffffff,s:1+Math.random(),v:V(rv(4),5+Math.random()*7,rv(4)),g:14,life:1.1,op:.9});puff(p,{c:0xe8f4f6,s:3,grow:5,life:1.4,op:.6})}
@@ -2246,10 +2246,75 @@ const SPELLS={
   {k:'nova',n:'서리 폭발',ic:'💠',lv:5,mana:28,cd:6,dmg:2,on:1,d:'주변 적을 2초간 얼림'},
   {k:'wall',n:'얼음벽',ic:'🧊',lv:10,mana:35,cd:10,dmg:0,on:1,d:'총알과 적을 막는 엄폐물 8초'},
   {k:'blizzard',n:'눈보라',ic:'🌨',lv:15,mana:70,cd:15,dmg:.8,on:1,d:'넓은 범위를 얼리며 계속 피해'}]};
-const MAGI={el:'fire',slot:{fire:0,ice:0},mana:100,cd:{},proj:[],zones:[],walls:[],hudT:0};
+const MAGI={ult:0,el:'fire',slot:{fire:0,ice:0},mana:100,cd:{},proj:[],zones:[],walls:[],hudT:0};
 
+// ---- 셰이더 이펙트 (불·용암·마법진·폭발·서리) ----
+let FXQ=localStorage.getItem('windisle-fxq')||'high';const fxHi=()=>FXQ==='high';window.__fxLow=FXQ!=='high';
+const SHM=[];const GLN=`
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
+float h31(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float vn3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm3(vec3 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*vn3(p);p=p*2.02+3.1;a*=.5;}return v;}`;
+const VSH=`varying vec2 vUv;varying vec3 vP;varying vec3 vN;void main(){vUv=uv;vP=position;vN=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+function shMat(frag,u,opt={}){const m=new THREE.ShaderMaterial({uniforms:Object.assign({uT:{value:0},uA:{value:1}},u),vertexShader:VSH,fragmentShader:GLN+frag,transparent:true,depthWrite:false,blending:opt.normal?THREE.NormalBlending:THREE.AdditiveBlending,side:THREE.DoubleSide});m.userData=NOOUT;SHM.push(m);return m}
+function shFree(m){const i=SHM.indexOf(m);if(i>=0)SHM.splice(i,1);m.dispose()}
+// 불길(원통·원뿔): 위로 흐르며 비틀리는 불
+const FIRE_F=`uniform float uT,uA,uTw,uSp;uniform vec3 uC1,uC2;varying vec2 vUv;void main(){vec2 q=vec2(vUv.x*5.+vUv.y*uTw-uT*1.3,vUv.y*2.2-uT*uSp);float n=fbm(q)*1.1+fbm(q*2.3+uT*.7)*.45;float e=smoothstep(.0,.18,vUv.y)*(1.-smoothstep(.55,1.,vUv.y));float f=smoothstep(.62,1.02,n+e*.35-vUv.y*.4);float core=smoothstep(.85,1.1,n+e*.35-vUv.y*.4);vec3 c=mix(uC2,uC1,f)+vec3(.25,.18,.05)*core;gl_FragColor=vec4(c*(.55+.45*f),f*e*uA*.8);}`;
+function fireMat(c1,c2,tw=2.5,sp=1.6){return shMat(FIRE_F,{uTw:{value:tw},uSp:{value:sp},uC1:{value:new THREE.Color(c1)},uC2:{value:new THREE.Color(c2)}})}
+// 마법진: 겹 고리 + 도는 룬 + 육망성
+const CIRC_F=`uniform float uT,uA;uniform vec3 uC;varying vec2 vUv;
+float ln(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h);}
+void main(){vec2 p=(vUv-.5)*2.;float r=length(p),a=atan(p.y,p.x);float v=0.;
+ v+=smoothstep(.025,0.,abs(r-.96))+smoothstep(.015,0.,abs(r-.88))+smoothstep(.012,0.,abs(r-.58))+smoothstep(.02,0.,abs(r-.5));
+ float ra=a+uT*.6;float runes=step(.5,fract(ra*12./6.2832))*step(.89,r)*step(r,.955);float tick=smoothstep(.06,0.,abs(fract(ra*24./6.2832)-.5)*2.-.0)*0.;
+ float g=fbm(vec2(ra*6.,r*12.));v+=runes*step(.45,g)*1.2;
+ float rb=-a*1.+uT*-.9;float dots=smoothstep(.03,0.,abs(r-.73))*step(.6,fract(rb*16./6.2832));v+=dots;
+ float s=1e3;for(int i=0;i<6;i++){float t0=float(i)*1.0472+uT*.25,t1=t0+2.0944;vec2 A=vec2(cos(t0),sin(t0))*.86,B=vec2(cos(t1),sin(t1))*.86;s=min(s,ln(p,A,B));}
+ v+=smoothstep(.014,0.,s)*step(r,.88);v+=smoothstep(.3,0.,r)*.25;
+ float glow=exp(-abs(r-.92)*10.)*.35;v=v*(1.+.25*sin(uT*6.))+glow;gl_FragColor=vec4(uC*v*1.6,clamp(v,0.,1.)*uA*step(r,1.));}`;
+function circMat(c){return shMat(CIRC_F,{uC:{value:new THREE.Color(c)}})}
+// 용암 운석
+const LAVA_F=`uniform float uT,uA;varying vec3 vP;void main(){float n=fbm3(vP*2.2+vec3(0,uT*.4,0));float cr=1.-smoothstep(.0,.06,abs(n-.5));float hot=fbm3(vP*4.+uT);vec3 rock=mix(vec3(.08,.05,.04),vec3(.22,.12,.08),hot);vec3 lava=mix(vec3(1.,.35,.05),vec3(1.,.9,.5),cr);gl_FragColor=vec4(mix(rock,lava*2.,cr*.95+.08),1.);}`;
+function lavaMat(){return shMat(LAVA_F,{},{normal:1})}
+// 폭발 구체: 노이즈로 부풀고 사라짐
+const BOOM_F=`uniform float uT,uA,uK;varying vec3 vP;varying vec3 vN;void main(){float n=fbm3(normalize(vP)*3.+uT*1.5);float d=n-uK*.9;float m=smoothstep(.0,.12,d);vec3 c=mix(vec3(.75,.12,.0),vec3(1.,.75,.3),smoothstep(.15,.5,d));c=mix(vec3(.12,.05,.02),c,smoothstep(.0,.08,d));gl_FragColor=vec4(c*.9,m*uA*(1.-uK*.6));}`;
+function boomMat(){return shMat(BOOM_F,{uK:{value:0}})}
+// 서리 번짐(바닥)
+const FROST_F=`uniform float uT,uA,uK;varying vec2 vUv;void main(){vec2 p=(vUv-.5)*2.;float r=length(p);float n=fbm(p*5.+3.)+fbm(p*14.)*.35;float edge=uK*1.15-r+(n-.5)*.35;float m=smoothstep(.0,.05,edge);float vein=smoothstep(.04,0.,abs(fbm(p*7.)-.5))*.9;float rim=smoothstep(.12,0.,abs(edge))*1.2;vec3 c=vec3(.6,.85,1.)*(.35+vein)+vec3(.85,.97,1.)*rim;gl_FragColor=vec4(c,(m*(.35+vein*.5)+rim*.6)*uA*step(r,1.));}`;
+function frostMat(){return shMat(FROST_F,{uK:{value:0}})}
+function shUpdate(){for(const m of SHM)m.uniforms.uT.value=T}
+function fxQualityToggle(){FXQ=fxHi()?'low':'high';window.__fxLow=!fxHi();localStorage.setItem('windisle-fxq',FXQ);const b=$('fxqBtn');if(b)b.textContent=`이펙트: ${fxHi()?'높음':'낮음'}`;toast(fxHi()?'이펙트 높음: 셰이더 효과·화면 연출 모두 켬':'이펙트 낮음: 입자 줄이고 큰 셰이더 효과 일부 끔 (렉 줄이기)')}
+// 공용 메시 생성
+function vortex(c1,c2,r0,r1,h,tw){const g=new THREE.CylinderGeometry(r1,r0,h,28,6,true);g.translate(0,h/2,0);return new THREE.Mesh(g,fireMat(c1,c2,tw,2))}
+function boomSphere(p,R,life=.7){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(1,4),boomMat());m.position.copy(p);m.scale.setScalar(.2);scene.add(m);MAGI.zones.push({k:'boom',m,R,t:0,life})}
+function groundCircle(p,R,col,life,y=.1){const m=new THREE.Mesh(new THREE.PlaneGeometry(2*R,2*R).rotateX(-Math.PI/2),circMat(col));m.position.set(p.x,(p.y??terrainH(p.x,p.z))+y,p.z);scene.add(m);return m}
+// ---- 운석 / 궁극기 운석우 ----
+function mkMeteor(r){const g=new THREE.Group();const rock=new THREE.Mesh(new THREE.IcosahedronGeometry(r,2),lavaMat());g.add(rock);g.userData.rock=rock;
+ const h=r*7,cg=new THREE.ConeGeometry(r*1.25,h,20,4,true);cg.translate(0,h/2,0);const tr=new THREE.Mesh(cg,fireMat(0xffc050,0xd02000,1.5,3.2));g.add(tr);g.userData.trail=tr;
+ const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:FXT.glow,color:0xff7a2a,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));gl.material.userData=NOOUT;gl.scale.setScalar(r*5);g.add(gl);return g}
+function aimTrail(g){const d=g.userData.dir;g.userData.trail.quaternion.setFromUnitVectors(V(0,1,0),d.clone().negate())}
+function freeMeteor(g){shFree(g.userData.rock.material);shFree(g.userData.trail.material);g.userData.rock.rotation.set(0,0,0)}
+function ultTarget(){const L=foes().filter(a=>Math.hypot(a.x-PL.x,a.z-PL.z)<32);if(L.length){let x=0,z=0;for(const a of L){x+=a.x;z+=a.z}return V(x/L.length,0,z/L.length)}return V(PL.x+Math.sin(PL.h)*12,0,PL.z+Math.cos(PL.h)*12)}
+function rainStart(){if(MAGI.ult<100){toast(`운석우 게이지 ${Math.floor(MAGI.ult)}% · 마법으로 적을 맞히면 찹니다`);return}if(MAGI.zones.some(z=>z.k==='rain'))return;
+ MAGI.ult=0;const c=ultTarget();c.y=terrainH(c.x,c.z);const mul=atkMul()*RAR[curW().r].m*(1+.12*(curItem()?.m.bar||0));
+ const sky=groundCircle(V(c.x,c.y+24,c.z),17,0xff7a2a,0,0);sky.scale.setScalar(.01);const gnd=groundCircle(c,15,0xff3a1a,0);gnd.scale.setScalar(.01);
+ const sky2=fxHi()?groundCircle(V(c.x,c.y+24.2,c.z),11,0xffd27a,0,0):null;if(sky2)sky2.scale.setScalar(.01);
+ MAGI.zones.push({k:'rain',c,t:0,life:6.2,sky,sky2,gnd,next:1.1,n:0,mets:[],mul});
+ play(PL.c,'magic-summon',.06,true,1);PL.shootT=1;bigText('☄ 운석우!','#ff8a3a');sfx('boss-intro',null,{v:.7});sfx('portal',null,{v:.7});sfx('spell-cast',null,{v:.6,dl:.3});shake=Math.max(shake,.3);sflash('rgba(255,120,40,.5)',.4,.8);renderMana(true)}
+function rainUpdate(z,dt){const k=Math.min(1,z.t/.9),fa=Math.min(1,(z.life-z.t)/.6);
+ for(const[m,s,sp]of[[z.sky,1,.35],[z.sky2,1,-.6],[z.gnd,1,.2]])if(m){m.scale.setScalar(.01+s*(1-Math.pow(1-k,3)));m.rotation.y+=dt*sp;m.material.uniforms.uA.value=fa}
+ if(Math.random()<.5&&z.t<z.life-1){const a=Math.random()*TAU,r=Math.random()*15;puff(V(z.c.x+Math.cos(a)*r,z.c.y+24,z.c.z+Math.sin(a)*r),{tx:'spark',c:0xffd27a,s:.5,v:V(0,-3,0),life:.8,add:1})}
+ if(z.t>=z.next&&z.n<18){z.next+=.21;z.n++;const L=foes().filter(a=>Math.hypot(a.x-z.c.x,a.z-z.c.z)<15);let tp;if(L.length&&Math.random()<.65){const a=L[Math.random()*L.length|0];tp=V(a.x+rv(1),0,a.z+rv(1))}else{const a=Math.random()*TAU,r=Math.sqrt(Math.random())*13;tp=V(z.c.x+Math.cos(a)*r,0,z.c.z+Math.sin(a)*r)}
+  if(z.n===18){tp=z.c.clone()}tp.y=terrainH(tp.x,tp.z);const big=z.n===18,r=big?1.8:.85;const from=V(z.c.x+rv(10),z.c.y+24,z.c.z+rv(10));const g=mkMeteor(r);g.position.copy(from);g.userData.dir=tp.clone().sub(from).normalize();aimTrail(g);scene.add(g);
+  z.mets.push({g,from,tp,t:0,d:big?.8:.5,big});sfx('fireball',from,{v:.4,vo:6,cd:.05,rate:.8})}
+ for(let i=z.mets.length-1;i>=0;i--){const m=z.mets[i];m.t+=dt;const e=Math.min(1,m.t/m.d);m.g.position.lerpVectors(m.from,m.tp,e*e);m.g.userData.rock.rotation.x+=dt*8;if(fxHi()&&Math.random()<.6)puff(m.g.position.clone(),{tx:'smoke',c:0x2a2220,s:1.6,grow:2,v:V(0,1,0),life:.8,op:.5,rot:true});
+  if(e>=1){scene.remove(m.g);freeMeteor(m.g);z.mets.splice(i,1);const c=V(m.tp.x,m.tp.y+.4,m.tp.z),R=m.big?8:4.2;
+   magicBlast(c,R,(m.big?16:7)*z.mul,'fire');if(fxHi()||m.big)boomSphere(c,m.big?8.5:4.5,m.big?.9:.55);fireBurst(c,m.big?2.2:.8);if(m.big){firePatch(V(c.x,c.y,c.z),1);MFL.intensity=200;MFL.distance=50;hitStop(.1);sflash('rgba(255,170,90,.7)',.55,.7);sfx('explosion-big',c,{v:1.2,r:100});sfx('thunder-crack',c,{v:.6,r:100})}else sfx('explosion',c,{v:.8,r:70,vo:6,cd:.04,jit:.08});shake=Math.max(shake,m.big?.8:.3);kick(m.big?.7:.2,m.big?2.6:1)}}
+ if(z.t>=z.life){for(const m of[z.sky,z.sky2,z.gnd])if(m){scene.remove(m);shFree(m.material)}for(const m of z.mets){scene.remove(m.g);freeMeteor(m.g)}}}
 // ---- 마법 이펙트 도우미 (입자 그림·잔상·충격파·화면 연출) ----
-function sflash(col,a,dur){const el=$('sflash');if(!el)return;el.style.transition='none';el.style.background=`radial-gradient(circle at 50% 55%, ${col} 0%, transparent 70%)`;el.style.opacity=a;requestAnimationFrame(()=>{el.style.transition=`opacity ${dur}s ease-out`;el.style.opacity=0})}
+function sflash(col,a,dur){if(!fxHi())return;const el=$('sflash');if(!el)return;el.style.transition='none';el.style.background=`radial-gradient(circle at 50% 55%, ${col} 0%, transparent 70%)`;el.style.opacity=a;requestAnimationFrame(()=>{el.style.transition=`opacity ${dur}s ease-out`;el.style.opacity=0})}
 function nearCam(p,d=35){return cam.position.distanceTo(p)<d}
 function ringFx(p,col,R,life=.45,y=.15){const r=new THREE.Mesh(new THREE.RingGeometry(.55,1,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));r.material.userData=NOOUT;r.position.set(p.x,terrainH(p.x,p.z)+y,p.z);r.scale.setScalar(.3);scene.add(r);MAGI.zones.push({k:'ring',m:r,t:0,life,R})}
 function scorch(p,R){const d=new THREE.Mesh(new THREE.CircleGeometry(R,24).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:ptex,color:0x1a0f08,transparent:true,opacity:.7,depthWrite:false}));d.material.userData=NOOUT;d.position.set(p.x,terrainH(p.x,p.z)+.04,p.z);scene.add(d);MAGI.zones.push({k:'scorch',m:d,t:0,life:6})}
@@ -2275,7 +2340,7 @@ function freezeA(a,t){if(a.dead)return;const was=a.frz>0;a.frz=Math.max(a.frz||0
 function unfreeze(a){a.frz=0;if(a.ice){scene.remove(a.ice);a.ice=null}}
 function chillA(a){a.slw=2.2;a.chill=(a.chill||0)+1;flashChar(a.c,0x9fe8ff);if(a.chill>=4)freezeA(a,1.6)}
 function shatter(a){const p=V(a.x,aY(a),a.z);unfreeze(a);iceBurst(p,1.3);hitStop(.05);sfx('glass-break',p,{v:.7,vo:5});dmgNum(p.clone().add(V(0,1.2,0)),'산산조각!','#9fe8ff',true)}
-function magicDmg(a,dm,el){if(a.dead)return;let d=dm;if(el==='fire'&&a.frz>0){d*=2;shatter(a)}hitAnimal(a,d);flashChar(a.c,el==='fire'?0xff8a2a:0x9fe8ff);dmgNum(V(a.x,terrainH(a.x,a.z)+ANI[a.type].h*1.05,a.z),fmt(d),el==='fire'?'#ffb070':'#9fe8ff',false);if(a.dead&&curW().magic)MAGI.mana=Math.min(manaMax(),MAGI.mana+6)}
+function magicDmg(a,dm,el){if(a.dead)return;let d=dm;if(el==='fire'&&a.frz>0){d*=2;shatter(a)}hitAnimal(a,d);MAGI.ult=Math.min(100,MAGI.ult+d*.45+(a.dead?4:0));flashChar(a.c,el==='fire'?0xff8a2a:0x9fe8ff);dmgNum(V(a.x,terrainH(a.x,a.z)+ANI[a.type].h*1.05,a.z),fmt(d),el==='fire'?'#ffb070':'#9fe8ff',false);if(a.dead&&curW().magic)MAGI.mana=Math.min(manaMax(),MAGI.mana+6)}
 function magicBlast(p,R,dmg,el){for(const a of foes()){const d=Math.hypot(a.x-p.x,a.z-p.z);if(d>R)continue;magicDmg(a,dmg*(1-.5*d/R),el);if(el==='fire')knock(a,a.x-p.x,a.z-p.z,.4);else chillA(a)}
  if(KR.on&&typeof krExplode==='function')krExplode(p,R,dmg*.6);for(const b of BARRELS)if(!b.dead&&Math.hypot(b.x-p.x,b.z-p.z)<R*.8&&el==='fire')blowBarrel(b)}
 function steamAt(p,R){let hit=false;for(const f of FIRES){if(f.t>=f.life)continue;if(Math.hypot(f.x-p.x,f.z-p.z)<f.R+R){f.t=f.life-.05;hit=true;MAGI.zones.push({k:'steam',x:f.x,z:f.z,y:f.y,R:f.R+3,t:0,life:4,tk:0})}}
@@ -2293,47 +2358,52 @@ function castMagic(best,aimP){const W=curW();if(!isMage()){toast('지팡이는 �
  const dir=tp.clone().sub(from);const dl=dir.length()||1;dir.divideScalar(dl);
  if(S.k==='fireball'){const m=magicOrb(0xffc060,.3);{const g=new THREE.Sprite(new THREE.SpriteMaterial({map:FXT.glow,color:0xff6a1a,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));g.material.userData=NOOUT;g.scale.setScalar(2.2);m.add(g)}m.position.copy(from);MAGI.proj.push({k:'fb',m,v:dir.multiplyScalar(40),t:0,life:2.5,dmg:S.dmg*mul});sfx('fireball',null,{v:.6,jit:.06});kick(.1,.8)}
  else if(S.k==='icebolt'){const m=magicOrb(0xe8fbff,.14);m.scale.set(1,1,3.4);{const g=new THREE.Sprite(new THREE.SpriteMaterial({map:FXT.glow,color:0x5fc8ff,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));g.material.userData=NOOUT;g.scale.set(1.3,1.3,1);m.add(g)}m.lookAt(tp);m.position.copy(from);MAGI.proj.push({k:'ib',m,v:dir.multiplyScalar(70),t:0,life:1.6,dmg:S.dmg*mul});sfx('magic-missile',null,{v:.45,jit:.08,vo:6,cd:.04})}
- else if(S.k==='pillar'){const c=Math.atan2(dir.x,dir.z),px=Math.cos(c),pz=-Math.sin(c);for(let i=-1;i<=1;i++){const q=V(tp.x+px*i*3.4,0,tp.z+pz*i*3.4);q.y=terrainH(q.x,q.z);firePatch(q,.5);const f=FIRES[FIRES.length-1];if(f)f.dm=S.dmg*mul*1.4;for(let j=0;j<7;j++)puff(q.clone().add(V(rv(.8),.3,rv(.8))),{tx:'flame',c:0xffe07a,c2:0xff2a08,s:1.2+Math.random()*.6,grow:.8,v:V(rv(.6),7+Math.random()*6,rv(.6)),life:.75,add:1,rot:true});for(let j=0;j<4;j++)puff(q.clone().add(V(0,.5,0)),{tx:'spark',c:0xffd27a,s:.3,v:V(rv(4),8+Math.random()*6,rv(4)),g:10,life:.9,add:1})}ringFx(tp,0xff8a2a,6);if(nearCam(tp))sflash('rgba(255,140,40,.55)',.5,.35);magicBlast(tp,5,S.dmg*mul*2,'fire');sfx('ignite',tp,{v:.8});sfx('fireball',tp,{v:.6,dl:.1});shake=Math.max(shake,.15)}
- else if(S.k==='storm'){const v=V(dir.x,0,dir.z).normalize();MAGI.zones.push({k:'storm',x:from.x,z:from.z,y:PL.y,v,R:3.2,t:0,life:3.5,tk:0,dmg:S.dmg*mul});sfx('flamethrower',null,{v:.8});sfx('wind',null,{v:.6})}
- else if(S.k==='meteor'){const ring=new THREE.Mesh(new THREE.RingGeometry(6.2,6.8,40).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff3a1a,transparent:true,opacity:.8,depthWrite:false}));ring.material.userData=NOOUT;const gy=terrainH(tp.x,tp.z);ring.position.set(tp.x,gy+.08,tp.z);scene.add(ring);
-  const rock=new THREE.Mesh(new THREE.IcosahedronGeometry(1.6,0),new THREE.MeshBasicMaterial({color:0xff6a1a}));rock.material.userData=NOOUT;rock.position.set(tp.x-14,gy+46,tp.z-10);scene.add(rock);MAGI.zones.push({k:'meteor',x:tp.x,z:tp.z,y:gy,R:6.5,t:0,life:1.2,ring,rock,dmg:S.dmg*mul});sfx('boss-intro',null,{v:.4,rate:1.4});sfx('spell-cast',null,{v:.6})}
+ else if(S.k==='pillar'){const c=Math.atan2(dir.x,dir.z),px=Math.cos(c),pz=-Math.sin(c);for(let i=-1;i<=1;i++){const q=V(tp.x+px*i*3.4,0,tp.z+pz*i*3.4);q.y=terrainH(q.x,q.z);firePatch(q,.5);const f=FIRES[FIRES.length-1];if(f)f.dm=S.dmg*mul*1.4;for(let j=0;j<7;j++)puff(q.clone().add(V(rv(.8),.3,rv(.8))),{tx:'flame',c:0xffe07a,c2:0xff2a08,s:1.2+Math.random()*.6,grow:.8,v:V(rv(.6),7+Math.random()*6,rv(.6)),life:.75,add:1,rot:true});for(let j=0;j<4;j++)puff(q.clone().add(V(0,.5,0)),{tx:'spark',c:0xffd27a,s:.3,v:V(rv(4),8+Math.random()*6,rv(4)),g:10,life:.9,add:1})}for(let i=-1;i<=1;i++){const q=V(tp.x+px*i*3.4,0,tp.z+pz*i*3.4);q.y=terrainH(q.x,q.z);const m=vortex(0xffc040,0xd02000,1.5,.7,9,1.2);m.position.copy(q);m.scale.y=.05;scene.add(m);MAGI.zones.push({k:'col',m,t:0,life:1.5})}ringFx(tp,0xff8a2a,6);if(nearCam(tp))sflash('rgba(255,140,40,.55)',.5,.35);magicBlast(tp,5,S.dmg*mul*2,'fire');sfx('ignite',tp,{v:.8});sfx('fireball',tp,{v:.6,dl:.1});shake=Math.max(shake,.15)}
+ else if(S.k==='storm'){const v=V(dir.x,0,dir.z).normalize();const vo=vortex(0xffb030,0xc01800,1.1,3.4,7.5,3.2),vi=fxHi()?vortex(0xffe080,0xff5a00,.45,1.6,6.5,-4.5):null;scene.add(vo);if(vi)scene.add(vi);MAGI.zones.push({k:'storm',x:from.x,z:from.z,y:PL.y,v,R:3.2,t:0,life:3.5,tk:0,dmg:S.dmg*mul,vo,vi});sfx('flamethrower',null,{v:.8});sfx('wind',null,{v:.6})}
+ else if(S.k==='meteor'){const gy=terrainH(tp.x,tp.z);const ring=groundCircle(V(tp.x,gy,tp.z),7,0xff4a1a,0);
+  const rock=mkMeteor(1.6);rock.position.set(tp.x-14,gy+46,tp.z-10);rock.userData.dir=V(14,-46,10).normalize();aimTrail(rock);scene.add(rock);MAGI.zones.push({k:'meteor',x:tp.x,z:tp.z,y:gy,R:6.5,t:0,life:1.2,ring,rock,dmg:S.dmg*mul});sfx('boss-intro',null,{v:.4,rate:1.4});sfx('spell-cast',null,{v:.6})}
  else if(S.k==='nova'){const p=V(PL.x,PL.y+.2,PL.z);for(const a of foes()){if(Math.hypot(a.x-PL.x,a.z-PL.z)<7.5){magicDmg(a,S.dmg*mul,'ice');freezeA(a,2)}}steamAt(p,7);
   const r=new THREE.Mesh(new THREE.RingGeometry(.6,1.2,36).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xbff0ff,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}));r.material.userData=NOOUT;r.position.set(PL.x,terrainH(PL.x,PL.z)+.15,PL.z);scene.add(r);MAGI.zones.push({k:'ring',m:r,t:0,life:.45,R:7.5});
-  for(let i=0;i<20;i++){const a=i/20*TAU;puff(V(PL.x+Math.sin(a)*1.5,PL.y+.6,PL.z+Math.cos(a)*1.5),{tx:i%2?'shard':'snow',c:0xdff6ff,s:.6,v:V(Math.sin(a)*14,1+Math.random()*2,Math.cos(a)*14),life:.55,add:1,rot:true,sp:rv(8)})}iceBurst(V(PL.x,PL.y+.8,PL.z),1.2);sflash('rgba(150,220,255,.6)',.55,.4);sfx('ice',null,{v:.8});sfx('shockwave',null,{v:.55});shake=Math.max(shake,.18)}
+  for(let i=0;i<20;i++){const a=i/20*TAU;puff(V(PL.x+Math.sin(a)*1.5,PL.y+.6,PL.z+Math.cos(a)*1.5),{tx:i%2?'shard':'snow',c:0xdff6ff,s:.6,v:V(Math.sin(a)*14,1+Math.random()*2,Math.cos(a)*14),life:.55,add:1,rot:true,sp:rv(8)})}{const f=new THREE.Mesh(new THREE.PlaneGeometry(16,16).rotateX(-Math.PI/2),frostMat());f.position.set(PL.x,terrainH(PL.x,PL.z)+.09,PL.z);scene.add(f);MAGI.zones.push({k:'frost',m:f,t:0,life:1.6,grow:.3})}iceBurst(V(PL.x,PL.y+.8,PL.z),1.2);sflash('rgba(150,220,255,.6)',.55,.4);sfx('ice',null,{v:.8});sfx('shockwave',null,{v:.55});shake=Math.max(shake,.18)}
  else if(S.k==='wall'){const d6=Math.min(dl,9),c=V(from.x+dir.x*d6,0,from.z+dir.z*d6);c.y=terrainH(c.x,c.z);const h=Math.atan2(dir.x,dir.z),g=new THREE.Group();
   for(let i=-1;i<=1;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(1.7,2.6+Math.random()*.6,1),new THREE.MeshLambertMaterial({color:0xbfeaff,transparent:true,opacity:.78,emissive:0x2a5a7a}));b.position.set(i*1.75,1.2,0);b.rotation.y=rv(.12);g.add(b)}
   g.position.copy(c);g.rotation.y=h;g.scale.y=.05;scene.add(g);MAGI.walls.push({x:c.x,z:c.z,h,hw:2.7,g,t:0,life:8});steamAt(c,3);sfx('ice',c,{v:.8});sfx('rock-crumble',c,{v:.5});iceBurst(c.clone().add(V(0,.6,0)),1.4)}
- else if(S.k==='blizzard'){const gy=terrainH(tp.x,tp.z);const disc=new THREE.Mesh(new THREE.CircleGeometry(8,36).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xdff6ff,transparent:true,opacity:.0,depthWrite:false}));disc.material.userData=NOOUT;disc.position.set(tp.x,gy+.07,tp.z);scene.add(disc);
-  MAGI.zones.push({k:'bliz',x:tp.x,z:tp.z,y:gy,R:8,t:0,life:5,tk:0,dmg:S.dmg*mul,disc,wt:0});steamAt(tp,8);sfx('wind',tp,{v:.8});sfx('ice',tp,{v:.5,dl:.2})}
+ else if(S.k==='blizzard'){const gy=terrainH(tp.x,tp.z);const disc=new THREE.Mesh(new THREE.PlaneGeometry(17,17).rotateX(-Math.PI/2),frostMat());disc.position.set(tp.x,gy+.08,tp.z);scene.add(disc);const iv=vortex(0xbfe8ff,0x1a50c0,6.5,8.6,6,1.6);iv.position.set(tp.x,gy,tp.z);scene.add(iv);const iv2=fxHi()?vortex(0x9fd8ff,0x2a6ad0,2,4.5,8,-3):null;if(iv2){iv2.position.set(tp.x,gy,tp.z);scene.add(iv2)}
+  MAGI.zones.push({k:'bliz',x:tp.x,z:tp.z,y:gy,R:8,t:0,life:5,tk:0,dmg:S.dmg*mul,disc,iv,iv2,wt:0});steamAt(tp,8);sfx('wind',tp,{v:.8});sfx('ice',tp,{v:.5,dl:.2})}
  renderMana(true)}
-function updateMagic(dt){if(!PL)return;const W=curW();if(W.magic)MAGI.mana=Math.min(manaMax(),MAGI.mana+dt*(10+.3*prog().l));
+function updateMagic(dt){if(!PL)return;shUpdate();const W=curW();if(W.magic)MAGI.mana=Math.min(manaMax(),MAGI.mana+dt*(10+.3*prog().l));
  for(let i=MAGI.proj.length-1;i>=0;i--){const r=MAGI.proj[i];r.t+=dt;let hit=null,end=r.t>r.life;const p=r.m.position;
   for(let q=0;q<3&&!end;q++){p.addScaledVector(r.v,dt/3);for(const a of foes()){if(Math.hypot(a.x-p.x,a.z-p.z)<Math.max(.8,ANI[a.type].h*.3)&&p.y>terrainH(a.x,a.z)-.2&&p.y<terrainH(a.x,a.z)+ANI[a.type].h*1.1){hit=a;end=true;break}}
    if(!end&&(p.y<terrainH(p.x,p.z)||p.y<waveH(p.x,p.z)-.3||iceBlocked(p.x,p.z)&&r.k==='fb'))end=true}
   if(r.k==='fb'){puff(p.clone(),{tx:'flame',c:0xffe07a,c2:0xff2a08,s:.75,grow:.6,v:V(rv(.5),.8,rv(.5)),life:.35,add:1,rot:true,sp:rv(5)});if(Math.random()<.35)puff(p.clone(),{tx:'smoke',c:0x2a2220,s:.7,grow:1,v:V(0,.6,0),life:.6,op:.4,rot:true})}
   if(r.k==='ib'){puff(p.clone(),{tx:'glow',c:0x7fd8ff,s:.5,life:.18,add:1});if(Math.random()<.5)puff(p.clone(),{tx:'snow',c:0xffffff,s:.22,v:V(rv(.6),rv(.6),rv(.6)),life:.4,add:1,rot:true})}
   if(end){scene.remove(r.m);MAGI.proj.splice(i,1);
-   if(r.k==='fb'){const c=p.clone();magicBlast(c,2.8,r.dmg,'fire');if(hit&&!hit.dead)magicDmg(hit,r.dmg*.5,'fire');firePatch(V(c.x,terrainH(c.x,c.z),c.z),.15);fireBurst(c,1);if(nearCam(c,14))sflash('rgba(255,150,60,.35)',.35,.25);sfx('explosion-small',c,{v:.8,jit:.06,vo:5})}
+   if(r.k==='fb'){const c=p.clone();magicBlast(c,2.8,r.dmg,'fire');if(hit&&!hit.dead)magicDmg(hit,r.dmg*.5,'fire');firePatch(V(c.x,terrainH(c.x,c.z),c.z),.15);fireBurst(c,1);if(fxHi())boomSphere(c,2.3,.4);if(nearCam(c,14))sflash('rgba(255,150,60,.35)',.35,.25);sfx('explosion-small',c,{v:.8,jit:.06,vo:5})}
    else{if(hit){magicDmg(hit,r.dmg,'ice');chillA(hit)}else steamAt(p,1);iceBurst(p.clone(),.55);sfx('ice',p,{v:.3,rate:1.4,vo:4,cd:.05})}}}
  for(let i=MAGI.zones.length-1;i>=0;i--){const z=MAGI.zones[i];z.t+=dt;const k=z.t/z.life;
-  if(z.k==='storm'){z.x+=z.v.x*7*dt;z.z+=z.v.z*7*dt;z.y=terrainH(z.x,z.z);for(let j=0;j<4;j++){const a=T*9+j*1.57,r=.6+Math.random()*z.R*.7,hh=Math.random()*4;puff(V(z.x+Math.sin(a)*r,z.y+.3+hh,z.z+Math.cos(a)*r),{tx:'flame',c:0xffe07a,c2:0xff2a08,s:.8+hh*.25,v:V(Math.cos(a)*5,2.5,-Math.sin(a)*5),life:.5,add:1,rot:true,sp:6})}if(Math.random()<.4)puff(V(z.x,z.y+4,z.z),{tx:'smoke',c:0x3a3230,s:2,grow:2,v:V(rv(1),2,rv(1)),life:1.2,op:.4,rot:true});if(Math.random()<.5)puff(V(z.x,z.y+.5,z.z),{tx:'spark',c:0xffd27a,s:.3,v:V(rv(8),6+Math.random()*5,rv(8)),g:12,life:.7,add:1})
+  if(z.k==='storm'){z.x+=z.v.x*7*dt;z.z+=z.v.z*7*dt;z.y=terrainH(z.x,z.z);{const fa=Math.min(1,z.t*3,(z.life-z.t)*2.5);for(const m of[z.vo,z.vi])if(m){m.position.set(z.x,z.y,z.z);m.rotation.y+=dt*(m===z.vo?5:-8);m.material.uniforms.uA.value=fa;m.scale.set(1,.3+.7*Math.min(1,z.t*2.5),1)}if(z.t>=z.life){for(const m of[z.vo,z.vi])if(m){scene.remove(m);shFree(m.material)}}}for(let j=0;j<4;j++){const a=T*9+j*1.57,r=.6+Math.random()*z.R*.7,hh=Math.random()*4;puff(V(z.x+Math.sin(a)*r,z.y+.3+hh,z.z+Math.cos(a)*r),{tx:'flame',c:0xffe07a,c2:0xff2a08,s:.8+hh*.25,v:V(Math.cos(a)*5,2.5,-Math.sin(a)*5),life:.5,add:1,rot:true,sp:6})}if(Math.random()<.4)puff(V(z.x,z.y+4,z.z),{tx:'smoke',c:0x3a3230,s:2,grow:2,v:V(rv(1),2,rv(1)),life:1.2,op:.4,rot:true});if(Math.random()<.5)puff(V(z.x,z.y+.5,z.z),{tx:'spark',c:0xffd27a,s:.3,v:V(rv(8),6+Math.random()*5,rv(8)),g:12,life:.7,add:1})
    if((z.tk-=dt)<0){z.tk=.3;for(const a of foes())if(Math.hypot(a.x-z.x,a.z-z.z)<z.R)magicDmg(a,z.dmg,'fire')}}
-  else if(z.k==='meteor'){z.ring.material.opacity=.4+.4*Math.sin(T*20);const e=Math.min(1,k);z.rock.position.set(z.x-14*(1-e),z.y+46*(1-e)+1,z.z-10*(1-e));z.rock.rotation.x+=dt*6;puff(z.rock.position.clone(),{tx:'flame',c:0xfff0a0,c2:0xff2a08,s:2.6,grow:1,v:V(rv(1),1,rv(1)),life:.45,add:1,rot:true});if(Math.random()<.7)puff(z.rock.position.clone(),{tx:'smoke',c:0x2a2220,s:2.4,grow:2.5,v:V(rv(1),1,rv(1)),life:1.2,op:.6,rot:true});
-   if(z.t>=z.life){scene.remove(z.ring,z.rock);const c=V(z.x,z.y+.5,z.z);magicBlast(c,z.R,z.dmg,'fire');firePatch(V(z.x,z.y,z.z),1);fireBurst(c,2.6);ringFx(c,0xffd27a,11,.6);MFL.intensity=170;MFL.distance=40;hitStop(.09);if(nearCam(c,60))sflash('rgba(255,170,90,.6)',.45,.5);shake=Math.max(shake,.7);kick(.6,2.4);sfx('explosion-big',c,{v:1.2,r:90});sfx('thunder-crack',c,{v:.6,r:90});sfx('debris',c,{v:.5,dl:.4})}}
+  else if(z.k==='meteor'){z.ring.material.uniforms.uA.value=Math.min(1,z.t*3)*(.75+.25*Math.sin(T*18));z.ring.rotation.y+=dt*.6;const e=Math.min(1,k);z.rock.position.set(z.x-14*(1-e),z.y+46*(1-e)+1,z.z-10*(1-e));z.rock.rotation.x+=dt*6;puff(z.rock.position.clone(),{tx:'flame',c:0xfff0a0,c2:0xff2a08,s:2.6,grow:1,v:V(rv(1),1,rv(1)),life:.45,add:1,rot:true});if(Math.random()<.7)puff(z.rock.position.clone(),{tx:'smoke',c:0x2a2220,s:2.4,grow:2.5,v:V(rv(1),1,rv(1)),life:1.2,op:.6,rot:true});
+   if(z.t>=z.life){scene.remove(z.ring,z.rock);shFree(z.ring.material);freeMeteor(z.rock);const c=V(z.x,z.y+.5,z.z);boomSphere(c,7.5,.85);magicBlast(c,z.R,z.dmg,'fire');firePatch(V(z.x,z.y,z.z),1);fireBurst(c,2.6);ringFx(c,0xffd27a,11,.6);MFL.intensity=170;MFL.distance=40;hitStop(.09);if(nearCam(c,60))sflash('rgba(255,170,90,.6)',.45,.5);shake=Math.max(shake,.7);kick(.6,2.4);sfx('explosion-big',c,{v:1.2,r:90});sfx('thunder-crack',c,{v:.6,r:90});sfx('debris',c,{v:.5,dl:.4})}}
+  else if(z.k==='boom'){const e=1-Math.pow(1-k,3);z.m.scale.setScalar(z.R*(.25+.75*e));z.m.material.uniforms.uK.value=k;if(z.t>=z.life){scene.remove(z.m);shFree(z.m.material)}}
+  else if(z.k==='col'){z.m.scale.y=Math.min(1,z.t*5);z.m.rotation.y+=dt*3;z.m.material.uniforms.uA.value=Math.min(1,(z.life-z.t)/.5);if(z.t>=z.life){scene.remove(z.m);shFree(z.m.material)}}
+  else if(z.k==='frost'){z.m.material.uniforms.uK.value=Math.min(1,z.t/z.grow);z.m.material.uniforms.uA.value=Math.min(1,(z.life-z.t)/.6);if(z.t>=z.life){scene.remove(z.m);shFree(z.m.material)}}
+  else if(z.k==='rain'){rainUpdate(z,dt)}
   else if(z.k==='scorch'){z.m.material.opacity=.7*Math.min(1,(z.life-z.t)/1.5);if(z.t>=z.life)scene.remove(z.m)}
   else if(z.k==='ring'){const s=.3+(1-Math.pow(1-k,2.5))*z.R;z.m.scale.set(s,1,s);z.m.material.opacity=.85*(1-k);if(z.t>=z.life)scene.remove(z.m)}
-  else if(z.k==='bliz'){z.disc.material.opacity=.35*Math.min(1,z.t*2,(z.life-z.t)*2);for(let j=0;j<4;j++){const a=Math.random()*TAU,r=Math.sqrt(Math.random())*z.R;puff(V(z.x+Math.cos(a)*r,z.y+4+Math.random()*3,z.z+Math.sin(a)*r),{tx:'snow',c:0xffffff,s:.35,v:V(4,-7,1.5),life:.8,op:.95,rot:true,sp:rv(4)})}if(Math.random()<.25){const a=Math.random()*TAU,r=Math.random()*z.R;puff(V(z.x+Math.cos(a)*r,z.y+.6,z.z+Math.sin(a)*r),{tx:'smoke',c:0xe8f6ff,s:2.5,grow:2,v:V(3,.3,1),life:1.5,op:.35,rot:true})}
+  else if(z.k==='bliz'){const fa=Math.min(1,(z.life-z.t)*1.5);z.disc.material.uniforms.uK.value=Math.min(1,z.t*1.3);z.disc.material.uniforms.uA.value=fa;for(const m of[z.iv,z.iv2])if(m){m.rotation.y+=dt*(m===z.iv?2.2:-4);m.material.uniforms.uA.value=fa*.45*Math.min(1,z.t*2);}for(let j=0;j<4;j++){const a=Math.random()*TAU,r=Math.sqrt(Math.random())*z.R;puff(V(z.x+Math.cos(a)*r,z.y+4+Math.random()*3,z.z+Math.sin(a)*r),{tx:'snow',c:0xffffff,s:.35,v:V(4,-7,1.5),life:.8,op:.95,rot:true,sp:rv(4)})}if(Math.random()<.25){const a=Math.random()*TAU,r=Math.random()*z.R;puff(V(z.x+Math.cos(a)*r,z.y+.6,z.z+Math.sin(a)*r),{tx:'smoke',c:0xe8f6ff,s:2.5,grow:2,v:V(3,.3,1),life:1.5,op:.35,rot:true})}
    if((z.tk-=dt)<0){z.tk=.5;for(const a of foes())if(Math.hypot(a.x-z.x,a.z-z.z)<z.R){magicDmg(a,z.dmg,'ice');a.slw=1;a.chill=(a.chill||0)+1;if(a.chill>=3)freezeA(a,1.4)}}
-   if((z.wt-=dt)<0){z.wt=1.6;sfx('wind',V(z.x,z.y,z.z),{v:.45,vo:3})}if(z.t>=z.life)scene.remove(z.disc)}
+   if((z.wt-=dt)<0){z.wt=1.6;sfx('wind',V(z.x,z.y,z.z),{v:.45,vo:3})}if(z.t>=z.life){scene.remove(z.disc);shFree(z.disc.material);for(const m of[z.iv,z.iv2])if(m){scene.remove(m);shFree(m.material)}}}
   else if(z.k==='steam'){if(Math.random()<.7){const a=Math.random()*TAU,r=Math.random()*z.R;puff(V(z.x+Math.cos(a)*r,z.y+.4,z.z+Math.sin(a)*r),{c:0xf2f6f8,s:1.6,grow:3,v:V(rv(.5),1.2,rv(.5)),life:1.4,op:.5})}
    for(const a of foes())if(Math.hypot(a.x-z.x,a.z-z.z)<z.R)a.silT=.6}
   if(z.t>=z.life)MAGI.zones.splice(i,1)}
  for(let i=MAGI.walls.length-1;i>=0;i--){const w=MAGI.walls[i];w.t+=dt;w.g.scale.y=Math.min(1,w.g.scale.y+dt*6);if(w.t>w.life-.6)w.g.scale.y=Math.max(.05,(w.life-w.t)/.6);if(w.t>=w.life){scene.remove(w.g);MAGI.walls.splice(i,1);sfx('glass-break',V(w.x,1,w.z),{v:.4})}}
  if((MAGI.hudT-=dt)<0){MAGI.hudT=.1;renderMana()}}
-function renderMana(force){const el=$('mana');if(!el)return;const on=started&&curW().magic;el.hidden=!on;if(!on)return;const mx=manaMax();$('mnf').style.width=(MAGI.mana/mx*100)+'%';$('mnt').textContent=`${Math.floor(MAGI.mana)}/${mx}`;
+function renderMana(force){const el=$('mana');if(!el)return;const on=started&&curW().magic;el.hidden=!on;if(!on)return;const mx=manaMax();$('mnf').style.width=(MAGI.mana/mx*100)+'%';$('mnt').textContent=`${Math.floor(MAGI.mana)}/${mx}`;$('mur').style.width=MAGI.ult+'%';el.classList.toggle('ufull',MAGI.ult>=100);
  const L=SPELLS[MAGI.el],lv=prog().l,cur=MAGI.slot[MAGI.el];$('mel').textContent=MAGI.el==='fire'?'🔥 화염':'❄ 빙결';$('mel').style.color=MAGI.el==='fire'?'#ffb070':'#9fe8ff';
  $('msl').innerHTML=L.map((s,i)=>{const lock=lv<s.lv||!s.on,cd=Math.max(0,(MAGI.cd[s.k]||0)-T);return`<span class="${i===cur?'on':''} ${lock?'lock':''}" title="${s.n} · 마나 ${s.mana} · ${s.d}${lock?` (Lv.${s.lv})`:''}"><b>${i+1}</b>${lock?'🔒':s.ic}${cd>0&&!lock?`<i>${cd.toFixed(cd<1?1:0)}</i>`:''}</span>`}).join('')}
 function magicKey(c){if(!curW().magic)return false;
+ if(c==='KeyN'&&!PL.aboard){rainStart();return true}
  if(c==='KeyL'){MAGI.el=MAGI.el==='fire'?'ice':'fire';const S=spellNow();toast(`${MAGI.el==='fire'?'🔥 화염':'❄ 빙결'} 마법 · ${S.n}`);sfx(MAGI.el==='fire'?'ignite':'ice',null,{v:.45});showStaff();renderMana(true);return true}
  const m=/^Digit([1-4])$/.exec(c);if(m){if(PL.near&&PL.near.k==='plot'&&+m[1]<4)return false;const i=+m[1]-1,S=SPELLS[MAGI.el][i];if(prog().l<S.lv){toast(`${S.n}: Lv.${S.lv}부터`);return true}if(!S.on){toast(`${S.n}은(는) 꺼져 있어요`);return true}MAGI.slot[MAGI.el]=i;toast(`${S.ic} ${S.n} · 마나 ${S.mana}`);sfx('click-soft',null,{v:.4});renderMana(true);return true}
  return false}
@@ -2448,7 +2518,7 @@ function frame(now){let dt=Math.min((now-last)/1000,.05);if(HSTOP>0){HSTOP-=dt;d
  if(!started||paused){if(PS.state==='float')floatShip(PS,dt);EN.forEach(e=>floatShip(e,dt))}
  updateSky();updateFx(paused?0:dt);camUpdate(dt);if(window.__camOv)window.__camOv(cam);if(started)hud();if(HD.on&&COMP)renderStyle(dt);else FX.render(scene,cam)}
 function loop(now){requestAnimationFrame(loop);frame(now)}
-window.__W={MAGI,SPELLS,castMagic,freezeA,giveStaff,STASH_P,stashAction,stashUsed,DRIFT,WRK,driftSpawn,mapPiece,wreckSpawn,endlessStart,ORBS,ECH,AUTO,orbDrop,campPlace,cookDish,grillStart,CAMPf:()=>CAMP,COOKf:()=>COOK,campHurt,suBoom,DRG,suStart,suGain,krBall,explode,krFirst,chgStart,chgEnd,KR,krStart,krEnd,krLeg,krWeak,spawnWave,RAID,raidStart,raidEnd,raidNear,perkOpen,perkPick,perkHit,rollBomb,WPK:()=>WPK,setTool,showGun,mailAdd,MAIL_P,PORTALS,usePortal,WAVE,waveStart,nextWave,CMB,ult,BARRELS,blowBarrel,ARENA,waveSpawn,melee};window.__B3=THREE.Box3;window.__th=terrainH;window.__AR=ARROWS;window.__aw=addWeapon;window.__eq=equip;window.__step=(n,dt)=>{for(let i=0;i<n;i++){last-=dt*1000;frame(last+dt*1000)}};
+window.__W={rainStart,MAGI,SPELLS,castMagic,freezeA,giveStaff,STASH_P,stashAction,stashUsed,DRIFT,WRK,driftSpawn,mapPiece,wreckSpawn,endlessStart,ORBS,ECH,AUTO,orbDrop,campPlace,cookDish,grillStart,CAMPf:()=>CAMP,COOKf:()=>COOK,campHurt,suBoom,DRG,suStart,suGain,krBall,explode,krFirst,chgStart,chgEnd,KR,krStart,krEnd,krLeg,krWeak,spawnWave,RAID,raidStart,raidEnd,raidNear,perkOpen,perkPick,perkHit,rollBomb,WPK:()=>WPK,setTool,showGun,mailAdd,MAIL_P,PORTALS,usePortal,WAVE,waveStart,nextWave,CMB,ult,BARRELS,blowBarrel,ARENA,waveSpawn,melee};window.__B3=THREE.Box3;window.__th=terrainH;window.__AR=ARROWS;window.__aw=addWeapon;window.__eq=equip;window.__step=(n,dt)=>{for(let i=0;i<n;i++){last-=dt*1000;frame(last+dt*1000)}};
 async function boot(d){
  try{const s=(d&&d.G)||JSON.parse(localStorage.getItem(KEY)||'null');if(s)Object.assign(G,s,{res:{...G.res,...s.res},seeds:{...G.seeds,...s.seeds},up:{...G.up,...s.up}});if(s&&!s.gid)window.__legacySave=1}catch(e){}if(!G.gid){G.gid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);if(window.__legacySave){G.gidLegacy=1;try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}}
  updateSky();
@@ -2471,7 +2541,7 @@ $('look').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.id===
 $('lookBtn').onclick=e=>{e.currentTarget.blur();$('look').hidden?openLook():closeLook()};
 $('fillBtn').onclick=()=>{const r=G.res;Object.assign(r,{wood:Math.max(r.wood,300),stone:Math.max(r.stone,150),iron:Math.max(r.iron,150),fiber:Math.max(r.fiber,150),hide:Math.max(r.hide,60),meat:Math.max(r.meat,20),fish:Math.max(r.fish||0,10),corn:Math.max(r.corn,40),carrot:Math.max(r.carrot,40),pumpkin:Math.max(r.pumpkin,20),gold:Math.max(r.gold,500)});
  for(const k in G.seeds)G.seeds[k]=Math.max(G.seeds[k],12);renderRes();if(menuOpen)renderMenu();save();cv.focus();toast('테스트 재료 지급 완료')};
-$('skBtn').onclick=()=>{if(started)openMenu('skills')};$('armsBtn').onclick=()=>{if(started&&!PL.dead)openMenu('arms')};$('styleBtn').onclick=()=>{toggleStyle();cv.focus()};$('helpBtn').onclick=()=>{$('help').hidden=false;paused=true};$('helpClose').onclick=()=>{$('help').hidden=true;paused=false;cv.focus()};
+$('skBtn').onclick=()=>{if(started)openMenu('skills')};$('armsBtn').onclick=()=>{if(started&&!PL.dead)openMenu('arms')};$('styleBtn').onclick=()=>{toggleStyle();cv.focus()};$('fxqBtn').onclick=()=>{fxQualityToggle();cv.focus()};$('fxqBtn').textContent=`이펙트: ${fxHi()?'높음':'낮음'}`;$('helpBtn').onclick=()=>{$('help').hidden=false;paused=true};$('helpClose').onclick=()=>{$('help').hidden=true;paused=false;cv.focus()};
 $('muteBtn').onclick=()=>{muted=!muted;toast(muted?'소리 끔':'소리 켬')};
 window.__cam=(a,b,c)=>{yaw=a;pitch=b;dist=c};window.__proj=(x,z)=>{const a=ANIMALS.find(q=>q.x===x&&q.z===z);const v=V(x,terrainH(x,z)+(a?ANI[a.type].h*.55:1),z).project(cam);const r=cv.getBoundingClientRect();return[(v.x+1)/2*r.width+r.left,(1-v.y)/2*r.height+r.top]};window.__G=G;window.__cm=()=>cam;window.__AIM=AIM;window.__F=FORT;window.__GP=GUARD_P;window.__M=MERCS;window.__CG=CG;window.__EN=EN;window.__MAG=MAG;window.__get=()=>({PL,PS,EN,ANIMALS,PLOTS,SEA});window.__api={interact,findInteract,openMenu,closeMenu,renderHouse,renderPlots,spawnWave,hitAnimal};
 import('./cloud.js').then(m=>m.initCloud({KEY,getG:()=>G})).catch(e=>console.warn('cloud off',e));
