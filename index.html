@@ -170,7 +170,7 @@ body.hd2d #buffs span{border-radius:2px;border:2px solid #c9a15a}
     <div id="loadbar"><i></i></div>
     <div id="loadmsg">3D 모델 불러오는 중 · PC 키보드·마우스 전용 · 자동 저장</div>
   </div>
-  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · <b id="ver">버전 2026.12.23-1855</b></div>
+  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · <b id="ver">버전 2026.12.23-1905</b></div>
 </div>
 
 <div id="res" class="hud" hidden></div>
@@ -1467,7 +1467,7 @@ function fire(s,side,aimD){const n=s.can||2;for(let i=0;i<n;i++)QUEUE.push({at:T
 function hitShip(s,p,big,own){if(!s.pir&&!s.cg&&s===PS){const r=1-.1*skl('hull');if(Math.random()>r){splinter(p);sHit(p);return}}if(s.cg){s.hp-=big?24:12;splinter(p);sHit(p);if(s.hp<=0&&!s.sinking){s.sinking=.001;s.sail=0;toast('해경 순찰선이 침몰했습니다. 잠시 뒤 새 순찰선이 옵니다')}return}const hd=s.pir?(big?30:14)*(own===PS?1+.12*skl('gunr'):1):(G.turtle?4:9);s.hp-=hd;splinter(p);sHit(p);if(!s.pir){shake=.5;hurtDir(own);kick(.5,2.2);hitStop(.05);const hv=$('hurtv');hv.style.transition='none';hv.style.opacity=.8;setTimeout(()=>{hv.style.transition='';hv.style.opacity=0},150);tone(55,.3,.3,'sine')}
  if(s.pir&&own===PS){suGain(s.hp<=0?25:10);dmgNum(p.clone().add(V(0,2,0)),Math.round(hd),s.hp<=0?'#ff5a3d':'#ffb050',true);hitStop(s.hp<=0?.14:.035);if(s.hp<=0){bigText('격침!');for(let k=0;k<3;k++)setTimeout(()=>{boomFx(V(s.x+rv(6),s.y+2,s.z+rv(10)),V(rv(1),0,rv(1)));sBoom(V(s.x,s.y,s.z))},k*180)}}
  if(s.hp<=0&&!s.sinking){s.sinking=.001;s.sail=0;
-  if(s.pir){G.sunk++;if(own===PS){bounty('sink');gainXP(40)}const lt=new THREE.Group();const b=inst('barrel',1.3);lt.add(b);const c=inst('chest',0);c.scale.setScalar(.8);c.position.set(1.1,.2,.3);lt.add(c);
+  if(s.pir){G.sunk++;if(own===PS){bounty('sink');gainXP(40);if(Math.random()<.3)setTimeout(()=>{toast('격침한 해적선에서 지도 조각이 떠올랐다!');mapPiece()},1200)}const lt=new THREE.Group();const b=inst('barrel',1.3);lt.add(b);const c=inst('chest',0);c.scale.setScalar(.8);c.position.set(1.1,.2,.3);lt.add(c);
    lt.position.set(s.x,0,s.z);scene.add(lt);LOOT.push({g:lt,x:s.x,z:s.z,t:0,gold:14+G.wave*4,iron:3});toast('해적선 격침! 떠다니는 화물을 주우세요');save()}
   else toast('선체 파손! 배가 가라앉습니다')}}
 
@@ -1940,14 +1940,46 @@ function campMenu(){let h=`<p class="sub">전투 캠프 · 남은 요리 ${CAMP.
  h+=stRow('🍖 구운 고기',`체력 +35 · 생고기 ${G.res.meat}, 생선 ${G.res.fish}`,'생고기 또는 생선 1',`<button data-a="cgrill" ${ok&&G.res.meat+G.res.fish>0?'':'disabled'}>굽고 먹기</button>`);
  for(const[k,x]of Object.entries(DISH))h+=stRow(`${x.ic} ${x.n}`,x.heal?x.bd:`${x.bn}: ${x.bd}`,costTxt(x.c),`<button data-a="ccook:${k}" ${ok&&canPay(x.c)?'':'disabled'}>요리하고 먹기</button>`,'',!canPay(x.c));
  h+=stRow('🔥 캠프 거두기','캠프를 치웁니다','',`<button data-a="campoff">거두기</button>`);return h}
+/* ================= 떠다니는 발견물 · 보물 지도 · 난파선 ================= */
+const DRIFT=[];let driftT=3;const WRK={e:null};
+function dSpot(cx,cz,r0,r1){for(let t=0;t<40;t++){const a=Math.random()*TAU,r=r0+Math.random()*(r1-r0),x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;if(Math.hypot(x,z)>900)continue;let ok=true;for(const[dx,dz]of[[0,0],[25,0],[-25,0],[0,25],[0,-25]])if(terrainH(x+dx,z+dz)>-5){ok=false;break}if(ok)return{x,z}}return null}
+function driftSpawn(){const p=dSpot(PS.x,PS.z,110,240);if(!p)return;const r=Math.random();const type=r<.45?'crate':r<.8?'bottle':(DRIFT.some(d=>d.type==='surv')?'crate':'surv');const g=new THREE.Group();
+ if(type==='crate'){for(let i=0;i<3;i++){const c=inst('crate',1.1);c.position.set(rv(1.2),0,rv(1.2));c.rotation.set(rv(.3),Math.random()*3,rv(.3));g.add(c)}const b=inst('barrel',1.2);b.position.set(1.4,0,.3);b.rotation.z=1.4;g.add(b)}
+ if(type==='bottle'){const gl=new THREE.Mesh(new THREE.CylinderGeometry(.22,.26,.8,10),new THREE.MeshToonMaterial({color:0x6fd0a0,transparent:true,opacity:.75,gradientMap:GRAD}));gl.rotation.z=1.3;g.add(gl);const nk=mesh(new THREE.CylinderGeometry(.08,.1,.3,8),M(0x6fd0a0),false);nk.position.set(.5,.12,0);nk.rotation.z=1.3;g.add(nk);const ck=mesh(new THREE.CylinderGeometry(.08,.08,.12,8),M(0x8a5a2b),false);ck.position.set(.66,.16,0);ck.rotation.z=1.3;g.add(ck);const pp=mesh(new THREE.BoxGeometry(.4,.12,.12),M(0xf2e8cf),false);g.add(pp);g.scale.setScalar(2.2)}
+ if(type==='surv'){const raft=new THREE.Group();for(let i=0;i<5;i++){const l=mesh(new THREE.CylinderGeometry(.22,.22,3,8),M(0x8a5a2b),false);l.rotation.z=Math.PI/2;l.position.z=-1+i*.5;raft.add(l)}g.add(raft);const c=makeChar('npc',1.7);c.o.position.y=.25;g.add(c.o);play(c,'idle');g.userData.c=c;
+  const mast=mesh(new THREE.BoxGeometry(.08,2.4,.08),M(0x6b4a2a),false);mast.position.set(1,1.2,0);g.add(mast);const fl=mesh(new THREE.BoxGeometry(.02,.6,.9),M(0xffffff),false);fl.position.set(1,2.1,.45);g.add(fl)}
+ const bc=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,30,8,1,true),new THREE.MeshBasicMaterial({color:type==='surv'?0xffe08a:0x9fe8ff,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));bc.material.userData=NOOUT;bc.position.y=15;g.add(bc);
+ g.position.set(p.x,0,p.z);scene.add(g);DRIFT.push({type,x:p.x,z:p.z,g,t:0,ph:Math.random()*6})}
+function mapPiece(src){G.mapP=(G.mapP||0)+1;bigText(`🗺 지도 조각 ${G.mapP}/4`,'#f3c64b');tone(784,.1,.1,'triangle');setTimeout(()=>tone(1046,.15,.1,'triangle'),120);
+ if(G.mapP>=4){G.mapP=0;const p=dSpot(PS.x,PS.z,320,560)||dSpot(0,0,400,700);if(p){G.wreck={x:p.x,z:p.z};setTimeout(()=>{bigText('🗺 보물 지도 완성!','#ffd23a');sGood();toast('지도가 완성됐습니다! 미니맵의 ✕ 표시로 항해해 난파선을 찾으세요')},900)}}save()}
+function driftPick(d){scene.remove(d.g);DRIFT.splice(DRIFT.indexOf(d),1);sCoin();for(let i=0;i<10;i++)puff(V(d.x,.6,d.z),{c:0xffffff,s:1,grow:2,v:V(rv(4),2+Math.random()*3,rv(4)),life:.8,op:.8});
+ if(d.type==='crate'){const g=20+Math.floor(Math.random()*25),ir=1+Math.floor(Math.random()*3);G.res.gold+=g;G.res.iron+=ir;G.res.wood=(G.res.wood||0)+3;toast(`📦 표류 화물! 금화 +${g}, 철 +${ir}, 나무 +3`);if(Math.random()<.25)setTimeout(()=>mapPiece(),600)}
+ if(d.type==='bottle'){const m=Math.random()<.6;toast(m?'🍾 병 속 편지: "…보물은 바다 밑 난파선에…" 지도 조각이 들어 있었다!':'🍾 병 속 편지: "누군가 이 편지를 읽는다면, 해적선을 조심하시오." (금화 10)');if(m)setTimeout(()=>mapPiece(),500);else G.res.gold+=10;sweep(700,1400,.3,.1,'triangle')}
+ if(d.type==='surv'){G.res.gold+=40;gainXP(30);toast('🛟 조난자를 구했습니다! 금화 +40 · 섬 마을로 이주합니다'+(Math.random()<.5?' · 고맙다며 지도 조각을 건넸다':''));try{addVillager(true)}catch(e){}if(Math.random()<.5)setTimeout(()=>mapPiece(),800);sGood()}
+ renderRes();save()}
+function wreckSpawn(){const p=G.wreck,g=new THREE.Group(),w=inst('wreck',0);w.scale.setScalar(3.2);w.rotation.set(0,0,0);g.rotation.y=Math.random()*TAU;g.add(w);g.position.set(p.x,-1.2,p.z);scene.add(g);
+ const fog=new THREE.Mesh(new THREE.CircleGeometry(26,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x7fffd0,transparent:true,opacity:.12,depthWrite:false}));fog.material.userData=NOOUT;fog.position.set(p.x,.3,p.z);scene.add(fog);
+ const lt=new THREE.PointLight(0x7fffd0,30,60,2);lt.position.set(p.x,8,p.z);scene.add(lt);WRK.e={x:p.x,z:p.z,h:g.rotation.y,y:-1.2,v:0,sail:0,model:{g},wreck:1,fog,lt,cool:[0,0]};sweep(300,100,2,.2,'sine');nz(.3,500,2,'lowpass');toast('👻 안개 속에서 난파선이 보입니다… 가까이 가서 J로 갈고리를 걸어 올라타세요')}
+function wreckClear(){const e=WRK.e;if(!e)return;scene.remove(e.model.g,e.fog,e.lt);WRK.e=null}
+function updateDrift(dt){if(!G.launched)return;
+ if(PL.aboard&&!PS.sinking){driftT-=dt;if(driftT<=0){driftT=6;if(DRIFT.length<4)driftSpawn()}}
+ for(let i=DRIFT.length-1;i>=0;i--){const d=DRIFT[i];d.t+=dt;d.g.position.y=waveH(d.x,d.z)-.15+Math.sin(T*1.5+d.ph)*.1;d.g.rotation.y+=dt*.15;if(d.g.userData.c){d.g.userData.c.mx.update(dt);d.g.userData.c.o.rotation.y=Math.atan2(PS.x-d.x,PS.z-d.z)-d.g.rotation.y}
+  if(PL.aboard&&Math.hypot(PS.x-d.x,PS.z-d.z)<10)driftPick(d);else if(Math.hypot(PS.x-d.x,PS.z-d.z)>420){scene.remove(d.g);DRIFT.splice(i,1)}}
+ if(G.wreck){const dw=Math.hypot(PS.x-G.wreck.x,PS.z-G.wreck.z);if(!WRK.e&&dw<200)wreckSpawn();if(WRK.e){WRK.e.fog.material.opacity=.1+.05*Math.sin(T);if(Math.random()<.3)puff(V(WRK.e.x+rv(20),.8,WRK.e.z+rv(20)),{c:0xbfffe8,s:3,grow:2,v:V(rv(1),.5,rv(1)),life:2.5,op:.35});if(dw>320&&!RAID.e)wreckClear()}}}
+function ghostify(a){a.ghost=1;a.c.o.traverse(m=>{if(m.isMesh&&m.material){m.material=m.material.clone();m.material.transparent=true;m.material.opacity=.72;if(m.material.color)m.material.color.lerp(new THREE.Color(0x7fffd0),.55);if(m.material.emissive){m.material.emissive=new THREE.Color(0x1a5a48)}}})}
+function wreckWin(e){const gd=250+Math.floor(Math.random()*100);G.res.gold+=gd;G.res.parts=(G.res.parts||0)+8;G.res.iron=(G.res.iron||0)+8;gainXP(200);G.wrecks=(G.wrecks||0)+1;setTimeout(()=>addWeapon(rollType(),rollRar(2)),1200);
+ const c=inst('chest',0);c.scale.setScalar(1.6);c.position.set(PL.x+Math.sin(PL.h)*1.6,PL.y,PL.z+Math.cos(PL.h)*1.6);scene.add(c);for(let i=0;i<24;i++)setTimeout(()=>puff(c.position.clone().add(V(0,1,0)),{c:[0xffd24a,0xfff0a0,0xffb52e][i%3],s:.5,v:V(rv(4),4+Math.random()*4,rv(4)),g:6,life:1.2,op:1}),i*40);
+ bigText('💰 난파선의 보물!','#ffd23a');sGood();sCoin();setTimeout(sCoin,200);setTimeout(sCoin,400);sweep(300,1500,1,.18,'sawtooth');
+ toast(`난파선의 보물을 찾았습니다! 금화 +${gd}, 부품 +8, 철 +8, 희귀 이상 무기 · 지도 조각을 다시 모아 보세요`);G.wreck=null;setTimeout(()=>{scene.remove(c);wreckClear()},3500);renderRes();save()}
 /* ================= 해적선 습격 ================= */
 const RAID={e:null,ph:'',t:0,crew:[],hw:3,hl:8,off:1.5,rope:null,hintT:0,from:null,to:null};
 function raidLocal(e,x,z){const dx=x-e.x,dz=z-e.z,c=Math.cos(e.h),s=Math.sin(e.h);return[dx*c-dz*s,dx*s+dz*c]}
 function raidWorld(e,lx,lz){const c=Math.cos(e.h),s=Math.sin(e.h);return V(e.x+lx*c+lz*s,0,e.z-lx*s+lz*c)}
-function raidNear(){if(!PL.aboard||RAID.e||PS.sinking)return null;let b=null,bd=24;for(const e of EN){if(e.sinking)continue;const d=Math.hypot(e.x-PS.x,e.z-PS.z);if(d<bd){bd=d;b=e}}return b}
+function raidNear(){if(!PL.aboard||RAID.e||PS.sinking)return null;let b=null,bd=24;for(const e of EN){if(e.sinking)continue;const d=Math.hypot(e.x-PS.x,e.z-PS.z);if(d<bd){bd=d;b=e}}if(WRK.e){const d=Math.hypot(WRK.e.x-PS.x,WRK.e.z-PS.z);if(d<34)b=WRK.e}return b}
 function raidMeasure(e){const g=e.model.g,p=g.position.clone(),r=g.rotation.clone();g.position.set(0,0,0);g.rotation.set(0,0,0);g.updateMatrixWorld(true);const B=new THREE.Box3().setFromObject(g);
  const rc=new THREE.Raycaster();let lo=1e9;for(const z of[-.25,0,.25])for(const x of[-.3,.3]){rc.set(V(B.max.x*x,B.max.y+2,B.max.z*z),V(0,-1,0));for(const h of rc.intersectObject(g,true))if(h.point.y>.4&&h.point.y<lo)lo=h.point.y}
- g.position.copy(p);g.rotation.copy(r);g.updateMatrixWorld(true);RAID.hw=Math.max(1.5,(B.max.x-B.min.x)/2*.72);RAID.hl=Math.max(4,(B.max.z-B.min.z)/2*.78);RAID.off=lo<1e8?lo:2}
+ if(e.wreck){const H={};for(let iz=-3;iz<=3;iz++)for(let ix=-2;ix<=2;ix++){rc.set(V((B.min.x+B.max.x)/2+(B.max.x-B.min.x)/2*ix/3,B.max.y+2,(B.min.z+B.max.z)/2+(B.max.z-B.min.z)/2*iz/4.5),V(0,-1,0));const h=rc.intersectObject(g,true).filter(q=>q.face&&q.face.normal.y>.5)[0];if(h){const k=Math.round(h.point.y*2);H[k]=(H[k]||0)+1}}let bk=null,bn=0;for(const k in H)if(H[k]>bn&&+k/2>B.min.y+1){bn=H[k];bk=+k}if(bk!==null)lo=bk/2;e.cx=(B.min.x+B.max.x)/2;e.cz=(B.min.z+B.max.z)/2}
+ g.position.copy(p);g.rotation.copy(r);g.updateMatrixWorld(true);RAID.hw=Math.max(1.5,(B.max.x-B.min.x)/2*.72);RAID.hl=Math.max(4,(B.max.z-B.min.z)/2*.78);RAID.off=lo<1e8?lo:2;if(e.wreck&&!e.cen){e.cen=1;const c=Math.cos(e.h),sn=Math.sin(e.h);e.x+=e.cx*c+e.cz*sn;e.z+=-e.cx*sn+e.cz*c}if(e.wreck&&e.y+RAID.off<.8){const d=.8-(e.y+RAID.off);e.y+=d;e.model.g.position.y+=d}}
 function raidStart(){const e=raidNear();if(!e)return false;if(PS.v>6){toast('속도를 줄여야 갈고리를 걸 수 있어요 (S)');return true}
  RAID.e=e;e.raid=1;e.v=0;e.sail=0;PS.v=0;PS.sail=0;raidMeasure(e);endFish();
  const wp=new THREE.Vector3();PL.c.o.getWorldPosition(wp);PL.aboard=false;scene.add(PL.c.o);PL.x=wp.x;PL.z=wp.z;PL.y=wp.y;PL.vy=0;
@@ -1955,12 +1987,13 @@ function raidStart(){const e=raidNear();if(!e)return false;if(PS.v>6){toast('속
  const rg=new THREE.BufferGeometry().setFromPoints([V(),V()]);RAID.rope=new THREE.Line(rg,new THREE.LineBasicMaterial({color:0x6b4a2a}));RAID.rope.material.userData=NOOUT;RAID.rope.frustumCulled=false;scene.add(RAID.rope);
  sweep(300,1400,.35,.18,'sawtooth');nz(.35,1800,.3,'bandpass');setTimeout(()=>{tone(2200,.06,.12,'square');tone(1300,.1,.1,'triangle');nz(.4,900,.12,'bandpass')},300);
  play(PL.c,'jump',.05,true);dist=11;pitch=.3;bigText('⚓ 갈고리 습격!','#ffcf3a');return true}
-function raidCrew(){const e=RAID.e,n=3+Math.min(3,G.wave||0),types=['captain'];for(let i=0;i<n;i++)types.push(i%3===2?'gunner':'pirate');
+function raidCrew(){const e=RAID.e,n=e.wreck?6:3+Math.min(3,G.wave||0),types=['captain'];for(let i=0;i<n;i++)types.push(i%3===2?'gunner':'pirate');
  types.forEach((t,i)=>{const lz=(-.8+1.6*(i+.5)/types.length)*RAID.hl,lx=rv(RAID.hw*.6);const w=raidWorld(e,lx,lz);const a=spawnAnimal(t,0);a.x=w.x;a.z=w.z;a.wave=1;a.raid=1;a.state='chase';
-  a.mhp=a.hp=ANI[t].hp*(1+.1*(G.wave||0))*(t==='captain'?1.8:1);a.dm=1;a.sd=Math.random()<.5?1:-1;a.pt=1+Math.random()*2;a.cool=1.2;a.c.o.position.set(w.x,e.y+RAID.off,w.z);RAID.crew.push(a)})}
+  a.mhp=a.hp=ANI[t].hp*(1+.1*(G.wave||0))*(t==='captain'?1.8:1);a.dm=1;a.sd=Math.random()<.5?1:-1;a.pt=1+Math.random()*2;a.cool=1.2;a.c.o.position.set(w.x,e.y+RAID.off,w.z);if(e.wreck){ghostify(a);a.mhp=a.hp=a.hp*1.3}RAID.crew.push(a)})}
 function raidEnd(win){const e=RAID.e;if(!e)return;if(RAID.rope){scene.remove(RAID.rope);RAID.rope=null}
  for(const a of RAID.crew){if(!a.dead){a.dead=true;a.hp=0}if(win&&!a.butchered)mailAdd(a);a.butchered=true;a.dt=0}RAID.crew=[];RAIDG=null;RAID.e=null;RAID.ph='';e.raid=0;
- if(win){const i=EN.indexOf(e);if(i>=0)EN.splice(i,1);e.pir=false;e.cg=true;e.hp=e.mhp=160;e.can=Math.max(2,e.can||2);e.vmax=11;e.seed=Math.random()*9;
+ if(win&&e.wreck){wreckWin(e);setTimeout(()=>{if(PL.dead||PL.aboard)return;PL.aboard=true;PL.swim=false;PS.model.g.add(PL.c.o);PL.c.o.position.set(0,DECK_Y+.05,-4.2*SK);PL.c.o.rotation.set(0,0,0);play(PL.c,'idle');dist=32;pitch=.32;yaw=PS.h+Math.PI;toast('갈고리를 타고 내 배로 돌아왔습니다')},3000)}
+ else if(win){const i=EN.indexOf(e);if(i>=0)EN.splice(i,1);e.pir=false;e.cg=true;e.hp=e.mhp=160;e.can=Math.max(2,e.can||2);e.vmax=11;e.seed=Math.random()*9;
   e.model.g.traverse(m=>{if(m.isMesh&&m.material&&m.material.color){const l=m.material.color.getHSL({}).l;if(l<.18||l>.75){m.material=m.material.clone();m.material.color.setHex(l>.75?0x3a74e0:0xf2efe6)}}});CG.push(e);
   const gd=60+20*(G.wave||1);G.res.gold+=gd;G.res.parts=(G.res.parts||0)+4;G.res.iron=(G.res.iron||0)+5;gainXP(120);lootWeapon('captain');G.raids=(G.raids||0)+1;
   bigText('🏴 해적선 나포!','#ffd23a');sGood();sweep(200,900,.8,.2,'sawtooth');sweep(300,1200,.9,.14,'square',.15);setTimeout(()=>tone(1568,.4,.12,'triangle'),500);
@@ -2120,7 +2153,7 @@ function update(dt){updateDoor(dt);styleUpdate(dt);updateMercs(dt);updateVillage
  if(PL&&(PL.aboard||PL.dead||PL.swim))AIM.on=false;AIM.k+=((AIM.on?1:0)-AIM.k)*Math.min(1,dt*12);AIM.bloom=Math.max(0,AIM.bloom-dt*.2);if(!AIM.on&&pitch<.02)pitch+=(.02-pitch)*Math.min(1,dt*6);
  if(MAG.rl>0){MAG.rl-=dt;if(MAG.rl<=0){MAG.n=MAG.max;const ci=curItem();if(ci)ci.a=MAG.n;tone(880,.05,.1,'square')}}if(PL)PL.rollCd=(PL.rollCd||0)-dt;if(PL){if(PL.melHit>0){PL.melHit-=dt;if(PL.melHit<=0)meleeHit()}PL.melT=(PL.melT||0)-dt;if(PL.c.tools&&PL.c.tools.sword&&PL.c.tools.sword.visible&&PL.melT<-.6&&PL.gather<=0)setTool(PL.c,null)}G.time+=dt;windTo=1+Math.sin(T*.012)*1.3;bowCool-=dt;
  for(let i=QUEUE.length-1;i>=0;i--)if(QUEUE[i].at<=T){const q=QUEUE.splice(i,1)[0];q.fn()}
- updatePlayer(dt);updateRaid(paused?0:dt);updateKraken(paused?0:dt);if(!paused){chgUpdate(dt);updateFires(dt);updateSU(dt);updateCook(dt)}
+ updatePlayer(dt);updateRaid(paused?0:dt);updateKraken(paused?0:dt);if(!paused){chgUpdate(dt);updateFires(dt);updateSU(dt);updateCook(dt);updateDrift(dt)}
  for(const o of NODES)if(!o.alive){o.t+=dt;const s=o.t<.4?o.base*(1-o.t/.4):o.t>40?o.base*Math.min(1,(o.t-40)/1.5):0;o.g.scale.setScalar(Math.max(.001,s));if(o.t>41.5){o.alive=true;o.g.scale.setScalar(o.base)}}
  for(let i=ANIMALS.length-1;i>=0;i--){const a=ANIMALS[i];if(Math.hypot(a.x-focus.x,a.z-focus.z)<260)updateAnimal(a,dt)}
  updateArrows(dt);
@@ -2178,6 +2211,8 @@ function objective(){
  if(FORT.state==='active'&&!PL.aboard&&Math.hypot(PL.x-FC.x,PL.z-FC.z)<80){const z=Math.max(1,fortZone(PL.x,PL.z)),n=ANIMALS.filter(a=>a.fort&&!a.dead&&a.fz===z).length;return[`요새 Lv.${FORT.lvl+1} · ${['','해변','안뜰','본진'][z]}`,n?`남은 해적 ${n}명 · 우클릭 조준, V 구르기, 상자 뒤에 숨기`:'다음 문이 열렸습니다. 안쪽으로 진격!']}
  if(PL.aboard){const live=EN.filter(e=>!e.sinking).length;if(live)return[`해적선 ${live}척 교전 중`,'옆구리를 적에게 돌리고 Q(좌현)·E(우현) 포격'];
   if(Math.hypot(PS.x-FC.x,PS.z-FC.z)<160)return['해골 요새 접근 중','해변 가까이에서 F로 상륙 · 붉은수염 선장을 쓰러뜨리세요'];
+  if(G.wreck)return['🗺 보물 지도 완성','미니맵의 빨간 ✕로 항해 · 난파선 옆에서 J로 올라타 유령 해적을 물리치세요'];
+  if(DRIFT.length&&(G.mapP||0)<4)return[`항해 중 · 지도 조각 ${G.mapP||0}/4`,'빛기둥이 선 표류물(상자·병·조난자)에 배를 대면 줍습니다 · 해적선 격침 시에도 조각이 나와요'];
   if(G.cargo)return[`특산품 ${G.cargo}상자 운반 중`,Math.hypot(PS.x-PORT.x,PS.z-PORT.z)<40?'T: 갈매기섬 교역소에서 판매':'미니맵의 주황 점(서쪽 갈매기섬)으로 항해 · 해적 주의'];
   return['자유 항해','북동쪽 검은돛 암초에 해적 소굴과 보물상자 · 바람섬 부두에서 T 교역소, B 개량']}
  if(G.house<1&&G.res.stone<10)return['개척 시작','돌과 나무를 모아 집터(언덕 위 하늘색 틀)에서 E로 집을 지으세요'];
@@ -2211,7 +2246,7 @@ function hud(){const [t,d]=objective();$('objT').textContent=t;$('objD').textCon
  const dot=(x,z,col,r)=>{const[a,b]=P(x,z);c.fillStyle=col;c.beginPath();c.arc(a,b,r,0,7);c.fill()};
  dot(DOCK.x,DOCK.z,'#e8692c',3);dot(PORT.x,PORT.z,'#e8692c',4.5);dot(HOUSE_P.x,HOUSE_P.z,'#f2e8cf',3);dot(FARM_P.x,FARM_P.z,'#8a6a45',4);
  ANIMALS.forEach(a=>!a.dead&&(!PL.aboard||ANI[a.type].human)&&dot(a.x,a.z,ANI[a.type].aggro?'#ff4d4d':'#ffe08a',ANI[a.type].human?3:2.2));
- LOOT.forEach(l=>dot(l.x,l.z,'#f3c64b',3.5));SEA.forEach(o=>!o.dead&&dot(o.x,o.z,o.type==='whale'?'#4f86c6':'#9aa7b0',o.type==='whale'?4.5:2.5));EN.forEach(e=>!e.sinking&&dot(e.x,e.z,'#ff4d4d',4.5));if(G.launched&&!PL.aboard)dot(PS.x,PS.z,'#f2e8cf',3.5);
+ LOOT.forEach(l=>dot(l.x,l.z,'#f3c64b',3.5));SEA.forEach(o=>!o.dead&&dot(o.x,o.z,o.type==='whale'?'#4f86c6':'#9aa7b0',o.type==='whale'?4.5:2.5));EN.forEach(e=>!e.sinking&&dot(e.x,e.z,'#ff4d4d',4.5));DRIFT.forEach(d=>dot(d.x,d.z,d.type==='surv'?'#ffe08a':'#9fe8ff',3));if(G.wreck){let[a,b]=P(G.wreck.x,G.wreck.z);const dx=a-S/2,dy=b-S/2,l=Math.hypot(dx,dy),mx=S/2-9;if(l>mx){a=S/2+dx/l*mx;b=S/2+dy/l*mx}c.strokeStyle='#ff3a2a';c.lineWidth=3;c.beginPath();c.moveTo(a-5,b-5);c.lineTo(a+5,b+5);c.moveTo(a+5,b-5);c.lineTo(a-5,b+5);c.stroke()}if(G.launched&&!PL.aboard)dot(PS.x,PS.z,'#f2e8cf',3.5);
  {let[a,b]=P(FC.x,FC.z);const dx=a-S/2,dy=b-S/2,l=Math.hypot(dx,dy),mx=S/2-9;if(l>mx){a=S/2+dx/l*mx;b=S/2+dy/l*mx}c.fillStyle='#2a1a1a';c.beginPath();c.arc(a,b,6,0,7);c.fill();c.fillStyle='#f2e8cf';c.font='bold 9px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('☠',a,b+.5)}
  const hh=PL.aboard?PS.h:PL.h,ang=Math.atan2(Math.sin(hh)*(-fz)+Math.cos(hh)*fx,Math.sin(hh)*fx+Math.cos(hh)*fz);
  c.save();c.translate(S/2,S/2);c.rotate(ang);c.fillStyle='#fff';c.beginPath();c.moveTo(0,-8);c.lineTo(5,6);c.lineTo(-5,6);c.fill();c.restore()}
@@ -2223,7 +2258,7 @@ function frame(now){let dt=Math.min((now-last)/1000,.05);if(HSTOP>0){HSTOP-=dt;d
  if(!started||paused){if(PS.state==='float')floatShip(PS,dt);EN.forEach(e=>floatShip(e,dt))}
  updateSky();updateFx(paused?0:dt);camUpdate(dt);if(window.__camOv)window.__camOv(cam);if(started)hud();if(HD.on&&COMP)renderStyle(dt);else FX.render(scene,cam)}
 function loop(now){requestAnimationFrame(loop);frame(now)}
-window.__W={endlessStart,ORBS,ECH,AUTO,orbDrop,campPlace,cookDish,grillStart,CAMPf:()=>CAMP,COOKf:()=>COOK,campHurt,suBoom,DRG,suStart,suGain,krBall,explode,krFirst,chgStart,chgEnd,KR,krStart,krEnd,krLeg,krWeak,spawnWave,RAID,raidStart,raidEnd,raidNear,perkOpen,perkPick,perkHit,rollBomb,WPK:()=>WPK,setTool,showGun,mailAdd,MAIL_P,PORTALS,usePortal,WAVE,waveStart,nextWave,CMB,ult,BARRELS,blowBarrel,ARENA,waveSpawn,melee};window.__B3=THREE.Box3;window.__th=terrainH;window.__AR=ARROWS;window.__aw=addWeapon;window.__eq=equip;window.__step=(n,dt)=>{for(let i=0;i<n;i++){last-=dt*1000;frame(last+dt*1000)}};
+window.__W={DRIFT,WRK,driftSpawn,mapPiece,wreckSpawn,endlessStart,ORBS,ECH,AUTO,orbDrop,campPlace,cookDish,grillStart,CAMPf:()=>CAMP,COOKf:()=>COOK,campHurt,suBoom,DRG,suStart,suGain,krBall,explode,krFirst,chgStart,chgEnd,KR,krStart,krEnd,krLeg,krWeak,spawnWave,RAID,raidStart,raidEnd,raidNear,perkOpen,perkPick,perkHit,rollBomb,WPK:()=>WPK,setTool,showGun,mailAdd,MAIL_P,PORTALS,usePortal,WAVE,waveStart,nextWave,CMB,ult,BARRELS,blowBarrel,ARENA,waveSpawn,melee};window.__B3=THREE.Box3;window.__th=terrainH;window.__AR=ARROWS;window.__aw=addWeapon;window.__eq=equip;window.__step=(n,dt)=>{for(let i=0;i<n;i++){last-=dt*1000;frame(last+dt*1000)}};
 async function boot(d){
  try{const s=(d&&d.G)||JSON.parse(localStorage.getItem(KEY)||'null');if(s)Object.assign(G,s,{res:{...G.res,...s.res},seeds:{...G.seeds,...s.seeds},up:{...G.up,...s.up}})}catch(e){}
  updateSky();
