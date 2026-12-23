@@ -169,7 +169,7 @@ body.hd2d #buffs span{border-radius:2px;border:2px solid #c9a15a}
     <div id="loadbar"><i></i></div>
     <div id="loadmsg">3D 모델 불러오는 중 · PC 키보드·마우스 전용 · 자동 저장</div>
   </div>
-  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · <b id="ver">버전 2026.12.23-1523</b></div>
+  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · <b id="ver">버전 2026.12.23-1600</b></div>
 </div>
 
 <div id="res" class="hud" hidden></div>
@@ -2008,9 +2008,9 @@ function update(dt){updateDoor(dt);styleUpdate(dt);updateMercs(dt);updateVillage
   if(PS.z>56&&!PS.splashed){PS.splashed=1;splash(V(PS.x,0,PS.z+5),1);splash(V(PS.x-3,0,PS.z),1);splash(V(PS.x+3,0,PS.z),1);sSplash(V(PS.x,0,PS.z))}
   if(launchT>4.6){PS.state='float';G.launched=true;PS.hp=shipMax();rebuildPS();save();toast('진수 성공! 부두에서 F로 승선하세요');sGood();renderRes()}}
  if(PS.state==='float'){
-  const bst=PL.aboard&&!PS.sinking&&PS.sail>0&&(keys.ShiftLeft||keys.ShiftRight)&&PS.boost>2;PS.boost=clamp((PS.boost??100)+dt*(bst?-22:9),0,100);
+  const bst=PL.aboard&&!PS.sinking&&PS.sail>0&&(keys.ShiftLeft||keys.ShiftRight)&&PS.boost>2;PS.boost=clamp((PS.boost??100)+dt*(bst?-22/3:9),0,100);
   if(bst&&!PS.boosting){snd(null,{v:.6,f:700,t:'bandpass',d:.8})}PS.boosting=bst;
-  if(PL.aboard&&!PS.sinking){sailShip(PS,dt,shipV()*(bst?1.9:1));if(bst){PS.v=Math.min(PS.v+dt*7,shipV()*1.9);const ch=Math.cos(PS.h),sh=Math.sin(PS.h);for(let i=0;i<2;i++){const sd=i?1:-1;puff(V(PS.x-sh*HL+ch*sd*1.2,PS.y+.4,PS.z-ch*HL-sh*sd*1.2),{c:0xffffff,s:1.4,grow:3,v:V(-sh*6+rv(2),2+Math.random()*2,-ch*6+rv(2)),life:.8,op:.85})}
+  if(PL.aboard&&!PS.sinking){sailShip(PS,dt,shipV()*(bst?3.8:1));if(bst){PS.v=Math.min(PS.v+dt*14,shipV()*3.8);const ch=Math.cos(PS.h),sh=Math.sin(PS.h);for(let i=0;i<2;i++){const sd=i?1:-1;puff(V(PS.x-sh*HL+ch*sd*1.2,PS.y+.4,PS.z-ch*HL-sh*sd*1.2),{c:0xffffff,s:1.4,grow:3,v:V(-sh*6+rv(2),2+Math.random()*2,-ch*6+rv(2)),life:.8,op:.85})}
    if(Math.random()<dt*10)puff(V(PS.x-sh*(HL-1),PS.y+DECK_Y+1,PS.z-ch*(HL-1)),{c:0x9fe3ff,s:.8,grow:2,v:V(-sh*4,1,-ch*4),life:.5,op:.7})}}else if(!PL.aboard){PS.v*=Math.max(0,1-dt*.8);PS.rud=0;if(PS.v>.2){PS.x+=Math.sin(PS.h)*PS.v*dt;PS.z+=Math.cos(PS.h)*PS.v*dt}}
   PS.cool[0]-=dt;PS.cool[1]-=dt;PS.dcool=(PS.dcool||0)-dt;if(G.turtle&&PS.model){const sp=PS.sail?1.6+PS.sail:0;PS.model.g.children.forEach(m=>{if(m.userData.oar)m.rotation.x=sp?Math.sin(T*sp+m.userData.k*.35)*.45:0})}
   if(PS.sinking){PS.sinking+=dt;PS.sinkY+=dt*.7;if(PS.sinking>4){PS.sinking=0;PS.sinkY=0;PS.x=DOCK.x;PS.z=DOCK.z;PS.h=0;PS.v=0;PS.sail=0;PS.hp=shipMax()*.5;G.res.gold=Math.floor(G.res.gold*.7);
