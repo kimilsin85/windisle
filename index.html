@@ -170,7 +170,7 @@ body.hd2d #buffs span{border-radius:2px;border:2px solid #c9a15a}
     <div id="loadbar"><i></i></div>
     <div id="loadmsg">3D 모델 불러오는 중 · PC 키보드·마우스 전용 · 자동 저장</div>
   </div>
-  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · <b id="ver">버전 2026.12.23-1905</b></div>
+  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · <b id="ver">버전 2026.12.23-1948</b></div>
 </div>
 
 <div id="res" class="hud" hidden></div>
@@ -1991,14 +1991,14 @@ function raidCrew(){const e=RAID.e,n=e.wreck?6:3+Math.min(3,G.wave||0),types=['c
  types.forEach((t,i)=>{const lz=(-.8+1.6*(i+.5)/types.length)*RAID.hl,lx=rv(RAID.hw*.6);const w=raidWorld(e,lx,lz);const a=spawnAnimal(t,0);a.x=w.x;a.z=w.z;a.wave=1;a.raid=1;a.state='chase';
   a.mhp=a.hp=ANI[t].hp*(1+.1*(G.wave||0))*(t==='captain'?1.8:1);a.dm=1;a.sd=Math.random()<.5?1:-1;a.pt=1+Math.random()*2;a.cool=1.2;a.c.o.position.set(w.x,e.y+RAID.off,w.z);if(e.wreck){ghostify(a);a.mhp=a.hp=a.hp*1.3}RAID.crew.push(a)})}
 function raidEnd(win){const e=RAID.e;if(!e)return;if(RAID.rope){scene.remove(RAID.rope);RAID.rope=null}
- for(const a of RAID.crew){if(!a.dead){a.dead=true;a.hp=0}if(win&&!a.butchered)mailAdd(a);a.butchered=true;a.dt=0}RAID.crew=[];RAIDG=null;RAID.e=null;RAID.ph='';e.raid=0;
- if(win&&e.wreck){wreckWin(e);setTimeout(()=>{if(PL.dead||PL.aboard)return;PL.aboard=true;PL.swim=false;PS.model.g.add(PL.c.o);PL.c.o.position.set(0,DECK_Y+.05,-4.2*SK);PL.c.o.rotation.set(0,0,0);play(PL.c,'idle');dist=32;pitch=.32;yaw=PS.h+Math.PI;toast('갈고리를 타고 내 배로 돌아왔습니다')},3000)}
+ for(const a of RAID.crew){if(!a.dead){a.dead=true;a.hp=0}if(win&&!a.butchered)mailAdd(a);a.butchered=true;a.dt=0}RAID.crew=[];RAID.e=null;if(win){RAID.ph='after';const rel=()=>{RAIDG=null;RAID.ph='';e.raid=0;if(e.capt){e.capt=0;CG.push(e)}};RAID.rel=rel;setTimeout(()=>{if(RAID.rel===rel)rel();RAID.rel=null},3400)}else{RAIDG=null;RAID.ph='';e.raid=0}
+ if(win&&e.wreck){wreckWin(e);setTimeout(()=>{if(RAID.rel){RAID.rel();RAID.rel=null}if(PL.dead||PL.aboard)return;PL.aboard=true;PL.swim=false;PS.model.g.add(PL.c.o);PL.c.o.position.set(0,DECK_Y+.05,-4.2*SK);PL.c.o.rotation.set(0,0,0);play(PL.c,'idle');dist=32;pitch=.32;yaw=PS.h+Math.PI;toast('갈고리를 타고 내 배로 돌아왔습니다')},3000)}
  else if(win){const i=EN.indexOf(e);if(i>=0)EN.splice(i,1);e.pir=false;e.cg=true;e.hp=e.mhp=160;e.can=Math.max(2,e.can||2);e.vmax=11;e.seed=Math.random()*9;
-  e.model.g.traverse(m=>{if(m.isMesh&&m.material&&m.material.color){const l=m.material.color.getHSL({}).l;if(l<.18||l>.75){m.material=m.material.clone();m.material.color.setHex(l>.75?0x3a74e0:0xf2efe6)}}});CG.push(e);
+  e.model.g.traverse(m=>{if(m.isMesh&&m.material&&m.material.color){const l=m.material.color.getHSL({}).l;if(l<.18||l>.75){m.material=m.material.clone();m.material.color.setHex(l>.75?0x3a74e0:0xf2efe6)}}});e.capt=1;
   const gd=60+20*(G.wave||1);G.res.gold+=gd;G.res.parts=(G.res.parts||0)+4;G.res.iron=(G.res.iron||0)+5;gainXP(120);lootWeapon('captain');G.raids=(G.raids||0)+1;
   bigText('🏴 해적선 나포!','#ffd23a');sGood();sweep(200,900,.8,.2,'sawtooth');sweep(300,1200,.9,.14,'square',.15);setTimeout(()=>tone(1568,.4,.12,'triangle'),500);
   toast(`해적선을 빼앗았습니다! 금화 +${gd}, 부품 +4, 철 +5, 무기 획득 · 이 배는 이제 아군 호위선입니다 (전리품은 우편함으로)`);renderRes();save();
-  setTimeout(()=>{if(PL.dead||PL.aboard)return;PL.aboard=true;PL.swim=false;PS.model.g.add(PL.c.o);PL.c.o.position.set(0,DECK_Y+.05,-4.2*SK);PL.c.o.rotation.set(0,0,0);play(PL.c,'idle');dist=32;pitch=.32;yaw=PS.h+Math.PI;sweep(500,1200,.3,.12,'triangle');toast('갈고리를 타고 내 배로 돌아왔습니다')},2600)}
+  setTimeout(()=>{if(RAID.rel){RAID.rel();RAID.rel=null}if(PL.dead||PL.aboard)return;PL.aboard=true;PL.swim=false;PS.model.g.add(PL.c.o);PL.c.o.position.set(0,DECK_Y+.05,-4.2*SK);PL.c.o.rotation.set(0,0,0);play(PL.c,'idle');dist=32;pitch=.32;yaw=PS.h+Math.PI;sweep(500,1200,.3,.12,'triangle');toast('갈고리를 타고 내 배로 돌아왔습니다')},2600)}
  else toast('습격 실패… 해적선이 다시 움직입니다')}
 function updateRaid(dt){
  if(!RAID.e){if(PL.aboard&&(RAID.hintT-=dt)<0){const n=raidNear();if(n){RAID.hintT=8;toast('⚓ 해적선이 가까워요! J 키로 갈고리를 걸어 올라타세요')}else RAID.hintT=1}return}
@@ -2106,7 +2106,7 @@ function updatePlayer(dt){updFlash(PL.c,dt);
  const gathering=PL.gather>0&&keys.KeyE;
  if(PL.rollT>0){PL.rollT-=dt;const sp=11*dt*(.4+PL.rollT*1.6);PL.h=Math.atan2(PL.rollD[0],PL.rollD[1]);const nx=PL.x+PL.rollD[0]*sp,nz=PL.z+PL.rollD[1]*sp;if(terrainH(nx,nz)>-1&&!fortBlock(nx,nz)&&!NODES.some(o=>o.alive&&o.type!=='fiber'&&Math.hypot(o.x-nx,o.z-nz)<1))[PL.x,PL.z]=[nx,nz]}
  if(ml>0&&!gathering&&PL.actT<=0&&!(PL.rollT>0)){mx/=ml;mz/=ml;const sp=(PL.swim?(run?5.5:3.8):AIM.on?3.4:(run?10:6))*dt*spdMul();
-  const ok=(x,z)=>{if(Math.hypot(x,z)>990)return false;if(RAIDG&&RAID.ph==='fight'&&RAIDG(x,z)===null)return false;if(fortBlock(x,z))return false;if(NODES.some(o=>o.alive&&o.type!=='fiber'&&Math.hypot(o.x-x,o.z-z)<(o.type==='wood'?.9:1.2)))return false;
+  const ok=(x,z)=>{if(Math.hypot(x,z)>990)return false;if(RAIDG&&(RAID.ph==='fight'||RAID.ph==='after')&&RAIDG(x,z)===null)return false;if(fortBlock(x,z))return false;if(NODES.some(o=>o.alive&&o.type!=='fiber'&&Math.hypot(o.x-x,o.z-z)<(o.type==='wood'?.9:1.2)))return false;
    if(G.house>=2){const l=houseG.worldToLocal(V(x,houseG.position.y,z)),ax=Math.abs(l.x),az=Math.abs(l.z);if(ax<3.9&&az<3.9){const inner=ax<3.3&&az<3.3,door=ax<1&&l.z>0&&G.house>=4;if(!inner&&!door)return false;if(inner&&G.house<4)return false}}
    if(G.stage>0&&PS.model){const dx=x-PS.x,dz=z-PS.z,lx=dx*Math.cos(PS.h)-dz*Math.sin(PS.h),lz=dx*Math.sin(PS.h)+dz*Math.cos(PS.h);if(Math.abs(lx)<HW+.2&&Math.abs(lz)<HL+.2&&PL.y<PS.y+DECK_Y)return false}
    return true};
