@@ -143,9 +143,8 @@ body.hd2d #buffs span{border-radius:2px;border:2px solid #c9a15a}
 
 <div id="look" class="lookp" hidden><h2>캐릭터 꾸미기</h2>
 <h4>성별</h4><div class="row" id="lkG"></div>
-<h4>헤어·옷 스타일</h4><div class="row" id="lkS"></div>
-<h4>피부색</h4><div class="row" id="lkK"></div>
-<h4>옷 색</h4><div class="row" id="lkC"></div>
+<h4>캐릭터</h4><div class="row" id="lkS"></div>
+<div hidden><div class="row" id="lkK"></div><div class="row" id="lkC"></div></div>
 <button class="done" id="lkDone">완료</button></div>
 <div id="start" class="overlay">
   <div class="card">
@@ -163,7 +162,7 @@ body.hd2d #buffs span{border-radius:2px;border:2px solid #c9a15a}
     <div id="loadbar"><i></i></div>
     <div id="loadmsg">3D 모델 불러오는 중 · PC 키보드·마우스 전용 · 자동 저장</div>
   </div>
-  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · <b id="ver">버전 2026.12.23-1337</b></div>
+  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · <b id="ver">버전 2026.12.23-1402</b></div>
 </div>
 
 <div id="res" class="hud" hidden></div>
@@ -357,7 +356,8 @@ const LIST={ship:'p/ship-large',pship:'p/ship-pirate-large',pship2:'p/ship-pirat
  mush:'n/mushroom_red',logs:'n/log_stack',fire:'n/campfire_stones',stump:'n/stump_round',sign:'n/sign',fence:'n/fence_simple',bed:'n/bed',
  bench:'s/workbench',anvil:'s/workbench-anvil',ore:'s/rock-a',ore2:'s/rock-b',resWood:'s/resource-wood',resPlank:'s/resource-planks',resStone:'s/resource-stone',tent:'s/tent',axe:'s/tool-axe',pick:'s/tool-pickaxe',boxL:'s/box-large',bucket:'s/bucket',fstand:'s/campfire-stand',
  wall:'t/wall-wood',wallDoor:'t/wall-wood-door',wallWin:'t/wall-wood-window-shutters',planks:'t/planks',chimney:'t/chimney',stall:'t/stall-red',lantern:'t/lantern',cart:'t/cart',windmill:'t/windmill',tfence:'t/fence',banner:'t/banner-red',
- hero:'c/character-male-a',cm_b:'c/character-male-b',cm_f:'c/character-male-f',cf_c:'c/character-female-c',cf_e:'c/character-female-e',cf_f:'c/character-female-f',pir1:'c/character-male-d',pir2:'c/character-male-e',pir3:'c/character-female-d',npc:'c/character-female-b',npc2:'c/character-male-c',deer:'a/deer',fox:'a/fox',wolf:'a/wolf',alpaca:'a/alpaca'};
+ hero:'k/ranger',cm_b:'k/barbarian',cm_f:'k/knight',cf_c:'k/rogue_hooded',cf_e:'k/rogue',cf_f:'k/mage',pir1:'k/skeleton_warrior',pir2:'k/skeleton_rogue',pir3:'k/skeleton_minion',npc:'k/rogue',npc2:'k/mage',
+ ka1:'k/rig_medium_general',ka2:'k/rig_medium_movement_basic',ka3:'k/rig_medium_movement_advanced',ka4:'k/rig_medium_combat_ranged',ka5:'k/rig_medium_combat_melee',deer:'a/deer',fox:'a/fox',wolf:'a/wolf',alpaca:'a/alpaca'};
 const SKINNED=new Set(['cm_b','cm_f','cf_c','cf_e','cf_f','pir1','pir2','pir3','hero','npc','npc2','deer','fox','wolf','alpaca']);
 async function loadAll(){const L=new GLTFLoader(),keys=Object.keys(LIST);let n=0;
  const dec=t=>{const b=atob(t.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer};
@@ -446,12 +446,12 @@ function buildWorld(){
  /* 교역소 */
  stallG=put('stall',0,STALL_P.x,STALL_P.z,-.3);stallG.scale.setScalar(3.2);put('crate',1,STALL_P.x+2.6,STALL_P.z-1).rotation.y=.4;put('barrel',1.1,STALL_P.x-2.4,STALL_P.z+.4);
  const npc=inst('npc',1.75);npc.position.set(STALL_P.x+.2,terrainH(STALL_P.x,STALL_P.z-1.2),STALL_P.z-1.2);npc.rotation.y=Math.PI*.9;scene.add(npc);
- const nm=new THREE.AnimationMixer(npc);nm.clipAction(A.npc.animations.find(a=>a.name==='idle')).play();MIXERS.push(nm);
+ const nm=new THREE.AnimationMixer(npc);nm.clipAction(kclips().Idle_A).play();MIXERS.push(nm);
  /* 갈매기섬 항구 */
  portG=new THREE.Group();scene.add(portG);{const L=PORT.land;for(let k=0;k<6;k++){const d=inst('dock',0);d.scale.setScalar(1.2);const t=k*3;d.position.set(L.x+Math.cos(PORT.a)*t,-.27,L.z+Math.sin(PORT.a)*t);portG.add(d)}
   const s=inst('stall',0);s.scale.setScalar(3.2);s.position.set(L.x-Math.cos(PORT.a)*6,terrainH(L.x-Math.cos(PORT.a)*6,L.z-Math.sin(PORT.a)*6),L.z-Math.sin(PORT.a)*6);s.rotation.y=-PORT.a+Math.PI/2;portG.add(s);
   const n2=inst('npc2',1.75);n2.position.set(s.position.x+Math.cos(PORT.a)*1.2,s.position.y,s.position.z+Math.sin(PORT.a)*1.2);n2.rotation.y=-PORT.a+Math.PI/2;portG.add(n2);
-  const m2=new THREE.AnimationMixer(n2);m2.clipAction(A.npc2.animations.find(a=>a.name==='idle')).play();MIXERS.push(m2);
+  const m2=new THREE.AnimationMixer(n2);m2.clipAction(kclips().Idle_A).play();MIXERS.push(m2);
   const f=inst('flag',0);f.scale.setScalar(2.2);f.position.set(L.x+Math.cos(PORT.a)*15,1.1,L.z+Math.sin(PORT.a)*15);portG.add(f)}
  /* 해적 섬 */
  {const I=ISL[1];put('tower',0,I.x,I.z).scale.setScalar(2.2);put('wreck',0,I.x+30,I.z+36,.7,-1.5).scale.setScalar(1.3);put('flagP',0,I.x-8,I.z+6).scale.setScalar(2);put('chest',1.3,CHEST_P.x,CHEST_P.z,-.8);put('barrel',1.2,CHEST_P.x+2,CHEST_P.z-1.5);put('barrel',1.1,CHEST_P.x-1.8,CHEST_P.z+1.4);put('fire',0,I.x+3,I.z-6).scale.setScalar(5);put('tent',0,I.x-6,I.z-5,.7).scale.setScalar(6)}
@@ -522,7 +522,7 @@ function renderPlots(){PLOTS.forEach((P,i)=>{P.g.visible=i<G.plots;if(i>=G.plots
  const k=st.C.st[st.s];for(const [dx,dz] of[[-.7,-.8],[.7,-.8],[-.7,.8],[.7,.8]]){const o=inst(k,0);o.scale.setScalar(k==='pumpkin'?3.6:k==='carrot'?3.2:3);o.position.set(dx,.25,dz);o.rotation.y=dx*dz*3;P.crop.add(o)}})}
 
 /* ================= 플레이어 ================= */
-function setTool(c,k){if(!c.tools){c.tools={};const arm=c.o.getObjectByName('arm-right');if(!arm)return;c.o.updateMatrixWorld(true);const ws=arm.getWorldScale(V(0,0,0)).y;
+function setTool(c,k){if(!c.tools){c.tools={};const arm=c.o.getObjectByName(c.kk?'handslotr':'arm-right');if(!arm)return;c.o.updateMatrixWorld(true);const ws=arm.getWorldScale(V(0,0,0)).y;
   {const gn=new THREE.Group(),bm=M(0x2b2b30),wm=M(0x7a4a26);const b1=mesh(new THREE.BoxGeometry(.09,.13,.38),bm);b1.position.z=.05;gn.add(b1);const br=mesh(new THREE.CylinderGeometry(.03,.03,.42,8),bm);br.rotation.x=Math.PI/2;br.position.set(0,.02,.42);gn.add(br);
    const st=mesh(new THREE.BoxGeometry(.07,.11,.22),wm);st.position.set(0,-.02,-.22);gn.add(st);const mg=mesh(new THREE.BoxGeometry(.06,.18,.08),bm);mg.position.set(0,-.13,.12);gn.add(mg);const h=new THREE.Group();h.add(gn);gn.scale.setScalar(2.6);gn.rotation.x=-Math.PI/2;gn.position.z=0;h.scale.setScalar(1/ws);h.position.set(0,-.07,.03);h.rotation.set(Math.PI/2,0,0);h.visible=false;arm.add(h);c.tools.gun=h}
   {const rod=new THREE.Group(),pole=mesh(new THREE.CylinderGeometry(.012,.025,1.9,6),M(0x8a5a2b),false);pole.position.y=.95;rod.add(pole);const reel=mesh(new THREE.CylinderGeometry(.05,.05,.05,8),M(0x2b2b30),false);reel.rotation.z=Math.PI/2;reel.position.y=.25;rod.add(reel);
@@ -534,14 +534,15 @@ function setTool(c,k){if(!c.tools){c.tools={};const arm=c.o.getObjectByName('arm
    const bl=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,1.3,10),new THREE.MeshBasicMaterial({color:0xffffff}));bl.material.userData=NOOUT;bl.rotation.x=Math.PI/2;bl.position.z=.8;sb.add(bl);const gl=new THREE.Mesh(new THREE.CylinderGeometry(.085,.075,1.36,12),new THREE.MeshBasicMaterial({color:0x30c8ff,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false}));gl.material.userData=NOOUT;gl.rotation.x=Math.PI/2;gl.position.z=.8;sb.add(gl);
    const lt=new THREE.PointLight(0x40c8ff,6,5,2);lt.position.z=.6;sb.add(lt);const h=new THREE.Group();h.add(sb);sb.scale.setScalar(1.5);h.scale.setScalar(1/ws);h.position.set(0,-.07,.03);h.rotation.set(Math.PI/2,0,0);h.visible=false;arm.add(h);c.tools.saber=h}
   for(const t of['axe','pick']){const m=inst(t,0);const h=new THREE.Group();h.add(m);m.position.y=-.1;m.scale.setScalar(1.05/.256);h.scale.setScalar(1/ws);h.position.set(0,-.07,.03);h.rotation.set(Math.PI/2,0,0);h.visible=false;arm.add(h);c.tools[t]=h}}
- for(const t in c.tools)c.tools[t].visible=t===k}
+ if(c.kk&&!c.tools._kk){c.tools._kk=1;const GQ=new THREE.Quaternion(.0051,.7005,-.0035,.7136);for(const t in c.tools){if(t==='_kk')continue;const h=c.tools[t];h.position.set(0,0,0);h.rotation.set(0,0,0);h.quaternion.copy(GQ);const ke=window.__KE||(t==='gun'?[Math.PI/2,0,0]:(t==='sword'||t==='saber')?[-Math.PI/2,0,0]:[Math.PI/2,0,0]);h.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...ke)));h.scale.setScalar(h.scale.x*(t==='gun'?1.25:1)*window.__KTS)}}
+ for(const t in c.tools)if(t!=='_kk')c.tools[t].visible=t===k}
 /* 캐릭터 꾸미기 */
-const STY={m:['hero','cm_b','npc2','pir1','pir2','cm_f'],f:['npc','cf_c','pir3','cf_e','cf_f']};
+const STY={m:['hero','cm_b','npc2','cm_f'],f:['npc','cf_c']};
 const SKINS=[[248,206,172],[232,170,128],[204,135,95],[164,104,70],[112,72,54]],SKINBASE=[[135,85,65],[139,86,65],[179,99,67],[204,135,95]];
 const CLOTH=[null,[214,64,58],[58,104,214],[52,158,92],[240,196,64],[134,84,206],[48,48,56],[240,240,244],[236,128,170]];
 const near=(c,arr,t=7)=>arr.some(a=>Math.abs(a[0]-c[0])+Math.abs(a[1]-c[1])+Math.abs(a[2]-c[2])<t);
 let PALD=null;function palData(img){if(PALD)return PALD;const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const x=cv.getContext('2d');x.drawImage(img,0,0);PALD={cv,d:x.getImageData(0,0,cv.width,cv.height)};return PALD}
-function dressChar(c,look){let img=null;c.o.traverse(m=>{if(m.isMesh&&m.material.map&&!img)img=m.material.map.image});if(!img)return;const P=palData(img),W=P.cv.width,H=P.cv.height,D=P.d.data,CW=W/16,CH=H/4;
+function dressChar(c,look){if(c&&c.kk)return;let img=null;c.o.traverse(m=>{if(m.isMesh&&m.material.map&&!img)img=m.material.map.image});if(!img)return;const P=palData(img),W=P.cv.width,H=P.cv.height,D=P.d.data,CW=W/16,CH=H/4;
  const pix=(u,v)=>{const x=Math.min(W-1,Math.max(0,u*W|0)),y=Math.min(H-1,Math.max(0,v*H|0));return[x,y]};
  const strip=(x,y)=>(x/CW|0)+','+(y/CH|0);const rgb=(x,y)=>{const i=(y*W+x)*4;return[D[i],D[i+1],D[i+2]]};
  const skinLike=c=>c[0]>=110&&c[0]>c[1]&&c[1]>c[2]&&c[0]-c[2]>=45&&c[1]/c[0]>.4&&c[1]/c[0]<.86;
@@ -570,10 +571,13 @@ function openLook(){if(!started||PL.dead)return;if(!G.look)G.look={g:'m',s:0,ski
 function closeLook(){$('look').hidden=true;paused=false;if(lookCam){[yaw,pitch,dist]=lookCam;lookCam=null}save();cv.focus()}
 function renderLook(){const L=G.look,b=(t,on,a,cls='',st='')=>`<button class="${cls}${on?' on':''}" data-l="${a}" style="${st}">${t}</button>`;
  $('lkG').innerHTML=b('남자',L.g!=='f','g:m')+b('여자',L.g==='f','g:f');
- $('lkS').innerHTML=STY[L.g==='f'?'f':'m'].map((_,i)=>b('스타일 '+(i+1),(L.s||0)===i,'s:'+i)).join('');
+ $('lkS').innerHTML=STY[L.g==='f'?'f':'m'].map((_,i)=>b((L.g==='f'?['로그','후드 로그']:['레인저','바바리안','마법사','기사'])[i]||'스타일 '+(i+1),(L.s||0)===i,'s:'+i)).join('');
  $('lkK').innerHTML=b('원래',(L.skin??-1)===-1,'k:-1')+SKINS.map((c,i)=>b('',(L.skin??-1)===i,'k:'+i,'sw',`background:rgb(${c})`)).join('');
  $('lkC').innerHTML=CLOTH.map((c,i)=>b(c?'':'원래',(L.cloth||0)===i,'c:'+i,c?'sw':'',c?`background:rgb(${c})`:'')).join('')}
-function makeChar(k,h){const o=inst(k,h);const mx=new THREE.AnimationMixer(o);const acts={};A[k].animations.forEach(c=>acts[c.name]=mx.clipAction(c));return{o,mx,acts,cur:null}}
+const KK=new Set(['hero','cm_b','cm_f','cf_c','cf_e','cf_f','pir1','pir2','pir3','npc','npc2']);let KCLIPS=null;
+const KMAP={idle:'Idle_A',walk:'Walking_A',sprint:'Running_A',jump:'Jump_Idle',fall:'Jump_Idle',crouch:'Crouching','holding-right':'Ranged_2H_Aiming','holding-right-shoot':'Ranged_2H_Aiming','attack-melee-right':'Melee_1H_Attack_Slice_Diagonal','attack-melee-left':'Melee_1H_Attack_Slice_Horizontal','attack-kick-right':'Melee_Unarmed_Attack_Kick',die:'Death_A','interact-right':'Interact','pick-up':'PickUp',sit:'Idle_B','rifle-run':'Running_HoldingRifle','pistol-aim':'Ranged_1H_Aiming','pistol-shoot':'Ranged_1H_Shoot',reload:'Ranged_2H_Reload',punch:'Melee_Unarmed_Attack_Punch_A',dodge:'Dodge_Forward',hit:'Hit_A'};
+function kclips(){if(KCLIPS)return KCLIPS;KCLIPS={};for(const k of['ka1','ka2','ka3','ka4','ka5'])for(const c of A[k].animations)KCLIPS[c.name]=c;return KCLIPS}
+function makeChar(k,h){const o=inst(k,h);const mx=new THREE.AnimationMixer(o);const acts={};if(KK.has(k)){const C=kclips();for(const n in KMAP)if(C[KMAP[n]])acts[n]=mx.clipAction(C[KMAP[n]])}else A[k].animations.forEach(c=>acts[c.name]=mx.clipAction(c));return{o,mx,acts,cur:null,kk:KK.has(k),key:k}}
 function play(c,name,fade=.15,once=false,speed=1){const a=c.acts[name];if(!a||c.cur===name&&!once)return;const prev=c.acts[c.cur];
  a.reset();a.setEffectiveTimeScale(speed);a.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat);a.clampWhenFinished=once;a.play();if(prev&&prev!==a)prev.crossFadeTo(a,fade,false);c.cur=name}
 
@@ -640,7 +644,7 @@ const DROP={pirate:()=>({gold:8+Math.floor(Math.random()*9),iron:1+Math.floor(Ma
 function spawnAnimal(type,isl=0,near){const I=ISL[isl];let x,z,t=0;do{const a=Math.random()*TAU,r=Math.sqrt(Math.random())*I.shore*.85;x=I.x+Math.cos(a)*r;z=I.z+Math.sin(a)*r}
  while(t++<60&&(terrainH(x,z)<2||(isl===0&&type==='wolf'&&z>-10*IK)||(isl===0&&type==='pirate'&&(z>-38*IK||terrainH(x,z)>4))||(isl===1&&Math.hypot(x-I.x,z-I.z)<6)||(PL&&Math.hypot(x-PL.x,z-PL.z)<30)||(isl===0&&Math.hypot(x-HOUSE_P.x,z-HOUSE_P.z)<14)));
  const D0=ANI[type],mk0=D0.models?D0.models[Math.floor(Math.random()*D0.models.length)]:type;const c=makeChar(mk0,D0.h);c.o.position.set(x,terrainH(x,z),z);scene.add(c.o);play(c,D0.human?'idle':'Idle');
- if(D0.human){const hd=c.o.getObjectByName('head');if(hd){if(type==='captain'||type==='boss'){const hat=mesh(new THREE.ConeGeometry(.3,.16,3),M(0x1d1a1a),false);hat.position.y=.36;hat.scale.set(1.1,1,1.1);hd.add(hat);const bd=mesh(new THREE.CylinderGeometry(.24,.25,.05,10),M(0xf3c64b),false);bd.position.y=.29;hd.add(bd)}
+ if(D0.human&&!c.kk){const hd=c.o.getObjectByName('head');if(hd){if(type==='captain'||type==='boss'){const hat=mesh(new THREE.ConeGeometry(.3,.16,3),M(0x1d1a1a),false);hat.position.y=.36;hat.scale.set(1.1,1,1.1);hd.add(hat);const bd=mesh(new THREE.CylinderGeometry(.24,.25,.05,10),M(0xf3c64b),false);bd.position.y=.29;hd.add(bd)}
   else{const bn=mesh(new THREE.CylinderGeometry(.215,.215,.09,12),M(0xc8323c),false);bn.position.y=.3;hd.add(bn);const kn=mesh(new THREE.SphereGeometry(.06,6,5),M(0xc8323c),false);kn.position.set(0,.29,-.22);hd.add(kn)}}}
  const bar=new THREE.Group(),bg=new THREE.Sprite(new THREE.SpriteMaterial({color:0x1a1a1a,depthTest:false})),fl=new THREE.Sprite(new THREE.SpriteMaterial({color:0xff4a3d,depthTest:false}));
  bg.material.userData=fl.material.userData=NOOUT;bg.scale.set(1.3,.18,1);fl.scale.set(1.2,.11,1);fl.center.set(0,.5);fl.position.x=-.6;bg.renderOrder=fl.renderOrder=10;bar.add(bg,fl);bar.visible=false;scene.add(bar);
@@ -819,7 +823,7 @@ function styleUpdate(dt){if(!HD.on)return;HD.grassU.value=T;
   if(nm&&nm!==HD.banner){HD.banner=nm;const b=$('banner');b.textContent=nm;b.classList.remove('show');void b.offsetWidth;b.classList.add('show')}}}
 
 /* ================= 타격감 ================= */
-let HSTOP=0,CAMK=0,FOVK=0;const MFL=new THREE.PointLight(0xffc870,0,9,2);scene.add(MFL);
+window.__KTS=1;let HSTOP=0,CAMK=0,FOVK=0;const MFL=new THREE.PointLight(0xffc870,0,9,2);scene.add(MFL);
 const hitStop=t=>{HSTOP=Math.max(HSTOP,t)};
 
 /* 우편함: 못 챙긴 전리품 자동 보관 (최대 50) */
@@ -1240,7 +1244,7 @@ function updateArrows(dt){for(let i=ARROWS.length-1;i>=0;i--){const r=ARROWS[i];
  if(!r.rk)r.v.y-=9.8*dt;else if(Math.random()<.8)puff(r.g.position.clone(),{c:Math.random()<.4?0xffa040:0xb8b8b8,s:.5,grow:2.5,life:.7,op:.6});r.g.position.addScaledVector(r.v,dt);r.g.lookAt(r.g.position.clone().add(r.v));const p=r.g.position;
  const ns=r.bullet?6:1;if(Math.hypot(p.x-FC.x,p.z-FC.z)<70){for(let q=0;q<(r.bullet?6:3);q++){const f=q/(r.bullet?6:3)*dt;if(fortShotBlock(V(p.x-r.v.x*f,p.y-r.v.y*f,p.z-r.v.z*f),r.src)){puff(p.clone(),{c:0xc8a878,s:.6,life:.3});scene.remove(r.g);ARROWS.splice(i,1);r.done=1;break}}if(r.done)continue}
  for(const a of ANIMALS){if(a.dead)continue;const eh=ANI[a.type].h*(a.crouch?.62:1),ay=terrainH(a.x,a.z)+eh*.55,rr=Math.max(.6,ANI[a.type].h*.45);let hit=false,hy=p.y;{const sx=r.v.x*dt,sy=r.v.y*dt,sz=r.v.z*dt,L=sx*sx+sz*sz;let u=L>1e-9?((a.x-(p.x-sx))*sx+(a.z-(p.z-sz))*sz)/L:1;u=Math.max(0,Math.min(1,u));const qx=p.x-sx*(1-u),qy=p.y-sy*(1-u),qz=p.z-sz*(1-u);hit=Math.hypot(qx-a.x,qz-a.z)<rr&&Math.abs(qy-ay)<eh*.6;hy=qy}if(hit&&r.rk){explode(V(p.x,hy,p.z),r.rk,r.dmg);scene.remove(r.g);ARROWS.splice(i,1);r.done=1;break}if(hit&&a.type==='shield'&&!a.dead&&Math.abs(angDiff(a.h,Math.atan2(r.src.x-a.x,r.src.z-a.z)))<1.05){sparkle(V(p.x,hy,p.z),0xffe9a0,8);tone(1900+Math.random()*500,.06,.05,'square');tone(900,.05,.04,'triangle');if(!r.merc)dmgNum(V(a.x,terrainH(a.x,a.z)+2.1,a.z),'막힘','#9fd8ff',false);hitAnimal(a,(r.dmg??.5)*.12);scene.remove(r.g);ARROWS.splice(i,1);r.done=1;break}
- if(hit){const D=ANI[a.type],hs=D.human&&hy>terrainH(a.x,a.z)+eh*.78;{const dm=(r.dmg??(r.bullet?.5:1))*(hs?(r.hs||2):1);hitAnimal(a,dm);flashChar(a.c,hs?0xffc040:0xffffff);knock(a,r.v.x,r.v.z,r.bullet?.12:.25);if(!r.merc){dmgNum(V(a.x,terrainH(a.x,a.z)+ANI[a.type].h*1.05,a.z),fmt(dm),a.dead?'#ff5a3d':hs?'#ffcf3a':'#ffffff',hs||a.dead);if(a.dead)hitStop(.08);else if(hs)hitStop(.035);hitMark(a.dead?'kill':hs?'hs':'',hs);if(hs)bounty('hs')}}scene.remove(r.g);ARROWS.splice(i,1);r.done=1;break}}
+ if(hit){const D=ANI[a.type],hs=D.human&&hy>terrainH(a.x,a.z)+eh*(a.c&&a.c.kk?.6:.78);{const dm=(r.dmg??(r.bullet?.5:1))*(hs?(r.hs||2):1);hitAnimal(a,dm);flashChar(a.c,hs?0xffc040:0xffffff);knock(a,r.v.x,r.v.z,r.bullet?.12:.25);if(!r.merc){dmgNum(V(a.x,terrainH(a.x,a.z)+ANI[a.type].h*1.05,a.z),fmt(dm),a.dead?'#ff5a3d':hs?'#ffcf3a':'#ffffff',hs||a.dead);if(a.dead)hitStop(.08);else if(hs)hitStop(.035);hitMark(a.dead?'kill':hs?'hs':'',hs);if(hs)bounty('hs')}}scene.remove(r.g);ARROWS.splice(i,1);r.done=1;break}}
  if(!r.done)for(const b of BARRELS){if(b.alive&&Math.hypot(p.x-b.x,p.z-b.z)<.8&&p.y>b.y-.1&&p.y<b.y+1.4){blowBarrel(b);scene.remove(r.g);ARROWS.splice(i,1);r.done=1;break}}
  if(!r.done)for(const o of SEA){if(o.type==='shark'&&!o.dead&&Math.hypot(p.x-o.x,p.z-o.z)<1.6&&Math.abs(p.y-o.g.position.y)<1.4){hitSea(o,r.dmg??(r.bullet?.5:1));if(!r.merc)hitMark(o.dead?'kill':'',false);scene.remove(r.g);ARROWS.splice(i,1);r.done=1;break}}
  if(r.done)continue;
@@ -1497,7 +1501,7 @@ function updatePlayer(dt){updFlash(PL.c,dt);
  PL.actT-=dt;PL.shootT-=dt;
  if(PL.rollT>0){if(PL.c.cur!=='crouch')play(PL.c,'crouch',.05)}else if(PL.gather<=0&&PL.actT<=0&&PL.shootT<=0){let a;if(AIM.on&&PL.grounded&&!PL.swim)a=moving?'walk':'holding-right';else if(PL.swim)a=moving?'walk':'idle';else if(!PL.grounded)a=PL.vy>0?'jump':'fall';else a=moving?(run?'sprint':'walk'):'idle';if(PL.c.cur!==a)play(PL.c,a,.15)}
  PL.c.mx.update(dt);
- {const k=(AIM.k>.05&&hasGun()&&!PL.swim&&!(PL.rollT>0)&&!(PL.melT>0))?AIM.k:0;PL.aimK=lerp(PL.aimK||0,k,Math.min(1,dt*14));const ak=PL.aimK,C=PL.c;
+ if(!PL.c.kk){const k=(AIM.k>.05&&hasGun()&&!PL.swim&&!(PL.rollT>0)&&!(PL.melT>0))?AIM.k:0;PL.aimK=lerp(PL.aimK||0,k,Math.min(1,dt*14));const ak=PL.aimK,C=PL.c;
   if(ak>.01){if(!C.arR){C.arR=C.o.getObjectByName('arm-right');C.arL=C.o.getObjectByName('arm-left');C.aimQ={};const clip=(C.acts['holding-right']||{})._clip;if(clip)for(const tr of clip.tracks){const m=tr.name.match(/(arm-right|arm-left)\.quaternion/);if(m)C.aimQ[m[1]]=new THREE.Quaternion().fromArray(tr.values,0)}}
    if(C.cur!=='holding-right'&&C.cur!=='holding-right-shoot'){if(C.arR&&C.aimQ['arm-right'])C.arR.quaternion.slerp(C.aimQ['arm-right'],ak);if(C.arL&&C.aimQ['arm-left'])C.arL.quaternion.slerp(C.aimQ['arm-left'],ak)}
    if(C.tools&&C.tools.gun&&!C.tools.gun.visible&&k>.5)setTool(C,'gun');
@@ -1560,7 +1564,7 @@ function updateFx(dt){for(let i=PT.length-1;i>=0;i--){const q=PT[i];q.t+=dt;if(q
  if(nightV>.3&&Math.random()<dt*6)puff(V(FIRE_P.x+rv(.6),terrainH(FIRE_P.x,FIRE_P.z)+.6,FIRE_P.z+rv(.6)),{c:0xffa040,s:.5,v:V(0,1.5,0),life:.6,op:.9})}
 function camUpdate(dt){
  if(!started){const a=T*.05;focus.set(4,6,30);cam.position.set(Math.sin(a)*75+4,30,Math.cos(a)*75+30);cam.lookAt(focus)}
- else{const cp=Math.cos(pitch),k=AIM.k,dd=lerp(dist,3.9,k)+CAMK;AIMF.set(focus.x+Math.cos(yaw)*1.05*k,focus.y+.15*k,focus.z-Math.sin(yaw)*1.05*k);cam.position.set(AIMF.x+Math.sin(yaw)*cp*dd,AIMF.y+Math.sin(pitch)*dd,AIMF.z+Math.cos(yaw)*cp*dd);const fv=55-(curW().zoom||9)*k+FOVK;if(Math.abs(cam.fov-fv)>.05){cam.fov=fv;cam.updateProjectionMatrix()}
+ else{const cp=Math.cos(pitch),k=AIM.k,kq=PL.c&&PL.c.kk,dd=lerp(dist,kq?5.6:3.9,k)+CAMK,so=kq?1.3:1.05;AIMF.set(focus.x+Math.cos(yaw)*so*k,focus.y+(kq?.35:.15)*k,focus.z-Math.sin(yaw)*so*k);cam.position.set(AIMF.x+Math.sin(yaw)*cp*dd,AIMF.y+Math.sin(pitch)*dd,AIMF.z+Math.cos(yaw)*cp*dd);const fv=55-(curW().zoom||9)*k+FOVK;if(Math.abs(cam.fov-fv)>.05){cam.fov=fv;cam.updateProjectionMatrix()}
   const gh=Math.max(terrainH(cam.position.x,cam.position.z),waveH(cam.position.x,cam.position.z))+1;if(cam.position.y<gh)cam.position.y=gh;
   if(shake>0){shake-=dt;cam.position.x+=rv(shake*1.2);cam.position.y+=rv(shake*1.2)}cam.lookAt(AIMF)}
  sky.position.copy(cam.position);water.position.set(Math.round(cam.position.x/WSEG)*WSEG,0,Math.round(cam.position.z/WSEG)*WSEG);
@@ -1620,7 +1624,7 @@ function frame(now){let dt=Math.min((now-last)/1000,.05);if(HSTOP>0){HSTOP-=dt;d
  if(!started||paused){if(PS.state==='float')floatShip(PS,dt);EN.forEach(e=>floatShip(e,dt))}
  updateSky();updateFx(paused?0:dt);camUpdate(dt);if(window.__camOv)window.__camOv(cam);if(started)hud();if(HD.on&&COMP)renderStyle(dt);else FX.render(scene,cam)}
 function loop(now){requestAnimationFrame(loop);frame(now)}
-window.__W={mailAdd,MAIL_P,PORTALS,usePortal,WAVE,waveStart,nextWave,CMB,ult,BARRELS,blowBarrel,ARENA,waveSpawn,melee};window.__B3=THREE.Box3;window.__th=terrainH;window.__AR=ARROWS;window.__aw=addWeapon;window.__eq=equip;window.__step=(n,dt)=>{for(let i=0;i<n;i++){last-=dt*1000;frame(last+dt*1000)}};
+window.__W={setTool,showGun,mailAdd,MAIL_P,PORTALS,usePortal,WAVE,waveStart,nextWave,CMB,ult,BARRELS,blowBarrel,ARENA,waveSpawn,melee};window.__B3=THREE.Box3;window.__th=terrainH;window.__AR=ARROWS;window.__aw=addWeapon;window.__eq=equip;window.__step=(n,dt)=>{for(let i=0;i<n;i++){last-=dt*1000;frame(last+dt*1000)}};
 async function boot(d){
  try{const s=(d&&d.G)||JSON.parse(localStorage.getItem(KEY)||'null');if(s)Object.assign(G,s,{res:{...G.res,...s.res},seeds:{...G.seeds,...s.seeds},up:{...G.up,...s.up}})}catch(e){}
  updateSky();
