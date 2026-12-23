@@ -19,7 +19,7 @@ export async function initCloud({ KEY, getG }) {
     try { await A.signInWithPopup(auth, new A.GoogleAuthProvider()); } catch (e) { toast('로그인 실패: ' + (e.code || e.message)); }
   });
   async function push(now) {
-    if (!user || pending) return;
+    if (!user || pending || window.__TUT) return;
     const run = async () => { timer = null; lastPush = Date.now();
       try { await F.setDoc(F.doc(db, 'saves', user.uid), { data: JSON.stringify(getG()), savedAt: getG().savedAt || Date.now(), updatedAt: F.serverTimestamp() }, { merge: true }); label('☁ ' + (user.displayName || '저장됨')); }
       catch (e) { console.warn(e); label('☁ 저장 실패'); } };
@@ -30,6 +30,7 @@ export async function initCloud({ KEY, getG }) {
   addEventListener('pagehide', () => push(true));
   A.onAuthStateChanged(auth, async u => {
     user = u;
+    while (window.__TUT) await new Promise(r => setTimeout(r, 1000));   // 체험 중에는 기록을 건드리지 않음
     if (!u) { label('Google 로그인'); return; }
     label('☁ 불러오는 중…');
     try {
