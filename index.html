@@ -163,7 +163,7 @@ body.hd2d #buffs span{border-radius:2px;border:2px solid #c9a15a}
     <div id="loadbar"><i></i></div>
     <div id="loadmsg">3D 모델 불러오는 중 · PC 키보드·마우스 전용 · 자동 저장</div>
   </div>
-  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · <b id="ver">버전 2026.12.23-1321</b></div>
+  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · <b id="ver">버전 2026.12.23-1330</b></div>
 </div>
 
 <div id="res" class="hud" hidden></div>
@@ -1497,6 +1497,10 @@ function updatePlayer(dt){updFlash(PL.c,dt);
  PL.actT-=dt;PL.shootT-=dt;
  if(PL.rollT>0){if(PL.c.cur!=='crouch')play(PL.c,'crouch',.05)}else if(PL.gather<=0&&PL.actT<=0&&PL.shootT<=0){let a;if(AIM.on&&PL.grounded&&!PL.swim)a=moving?'walk':'holding-right';else if(PL.swim)a=moving?'walk':'idle';else if(!PL.grounded)a=PL.vy>0?'jump':'fall';else a=moving?(run?'sprint':'walk'):'idle';if(PL.c.cur!==a)play(PL.c,a,.15)}
  PL.c.mx.update(dt);
+ {const k=(AIM.k>.05&&hasGun()&&!PL.swim&&!(PL.rollT>0)&&!(PL.melT>0))?AIM.k:0;PL.aimK=lerp(PL.aimK||0,k,Math.min(1,dt*14));const ak=PL.aimK,C=PL.c;
+  if(ak>.01){if(!C.arR){C.arR=C.o.getObjectByName('arm-right');C.arL=C.o.getObjectByName('arm-left');C.aimQ={};const clip=(C.acts['holding-right']||{})._clip;if(clip)for(const tr of clip.tracks){const m=tr.name.match(/(arm-right|arm-left)\.quaternion/);if(m)C.aimQ[m[1]]=new THREE.Quaternion().fromArray(tr.values,0)}}
+   if(C.cur!=='holding-right'&&C.cur!=='holding-right-shoot'){if(C.arR&&C.aimQ['arm-right'])C.arR.quaternion.slerp(C.aimQ['arm-right'],ak);if(C.arL&&C.aimQ['arm-left'])C.arL.quaternion.slerp(C.aimQ['arm-left'],ak)}
+   if(C.tools&&C.tools.gun&&!C.tools.gun.visible&&k>.5)setTool(C,'gun')}}
  PL.c.o.position.set(PL.x,PL.swim?PL.y+.45:PL.y,PL.z);PL.c.o.rotation.set(PL.swim?(moving?1.1:.4):0,PL.h,0,'YXZ');
  if(PL.spinT>0){PL.spinT-=dt;PL.c.o.rotation.y=PL.h+(1-PL.spinT/.5)*TAU}
  if(PL.rollT>0){const th=(1-PL.rollT/.5)*TAU,hp=.45;PL.c.o.rotation.x=th;PL.c.o.position.y+=hp-hp*Math.cos(th);PL.c.o.position.x-=Math.sin(PL.h)*hp*Math.sin(th);PL.c.o.position.z-=Math.cos(PL.h)*hp*Math.sin(th)}
@@ -1611,7 +1615,7 @@ let last=performance.now(),saveT=0;
 function frame(now){let dt=Math.min((now-last)/1000,.05);if(HSTOP>0){HSTOP-=dt;dt*=.07}CAMK*=Math.exp(-dt*12);FOVK*=Math.exp(-dt*10);MFL.intensity*=Math.exp(-dt*28);updateDN(dt);last=now;T+=dt;WM.uniforms.uT.value=T;
  if(started&&!paused){update(dt);saveT+=dt;if(saveT>6){saveT=0;G.hp=PS.hp;G.php=PL.hp;save()}}
  if(!started||paused){if(PS.state==='float')floatShip(PS,dt);EN.forEach(e=>floatShip(e,dt))}
- updateSky();updateFx(paused?0:dt);camUpdate(dt);if(started)hud();if(HD.on&&COMP)renderStyle(dt);else FX.render(scene,cam)}
+ updateSky();updateFx(paused?0:dt);camUpdate(dt);if(window.__camOv)window.__camOv(cam);if(started)hud();if(HD.on&&COMP)renderStyle(dt);else FX.render(scene,cam)}
 function loop(now){requestAnimationFrame(loop);frame(now)}
 window.__W={mailAdd,MAIL_P,PORTALS,usePortal,WAVE,waveStart,nextWave,CMB,ult,BARRELS,blowBarrel,ARENA,waveSpawn,melee};window.__B3=THREE.Box3;window.__th=terrainH;window.__AR=ARROWS;window.__aw=addWeapon;window.__eq=equip;window.__step=(n,dt)=>{for(let i=0;i<n;i++){last-=dt*1000;frame(last+dt*1000)}};
 async function boot(d){
