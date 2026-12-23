@@ -43,9 +43,11 @@ export async function initCloud({ KEY, getG }) {
       if (!C) { pending = false; await push(true); }                                   // 클라우드 기록 없음 → 업로드
       else {
       const strip = o => JSON.stringify([(o.lv && o.lv.l) || 1, (o.lv && o.lv.xp) || 0, Object.entries(o.res || {}).filter(e => e[1]).sort(), o.house || 0, o.stage || 0, !!o.launched, (o.arms && o.arms.inv || []).length, o.waveBest || 0, o.endBest || 0, o.krKills || 0, o.wrecks || 0]);
-      const same = (C.gid && C.gid === G.gid) || cAt === local || (!C.gid && (window.__legacySave || G.gidLegacy || Math.abs(cAt - local) < 1800000)) || (hasLocal && strip(C) === strip(JSON.parse(localStorage.getItem(KEY))));
+      const same = (C.gid && C.gid === G.gid) || cAt === local || (!C.gid && (window.__legacySave || G.gidLegacy || (Math.abs(cAt - local) < 1800000 && ((G.lv && G.lv.l) || 1) >= ((C.lv && C.lv.l) || 1) && (G.house || 0) >= (C.house || 0)))) || (hasLocal && strip(C) === strip(JSON.parse(localStorage.getItem(KEY))));
       if (!hasLocal || (same && cAt > local)) { if (pull()) return; pending = false; }   // 같은 기록이고 클라우드가 더 최신 → 받기
-      else if (same) { pending = false; await push(true); }                            // 같은 기록이고 이 PC가 더 최신 → 올리기
+      else if (same) { pending = false;
+        if (!(C.gid && C.gid === G.gid)) { try { await F.setDoc(F.doc(db, 'saves', u.uid), { prev: snap.data().data, prevAt: cAt }, { merge: true }); } catch (e) { console.warn(e); } }
+        await push(true); }                            // 같은 기록이고 이 PC가 더 최신 → 올리기
       else {                                                                            // 서로 다른 기록 → 물어보기
         const pick = await askPick(G, C, local, cAt);
         if (pick === 'cloud') { localStorage.setItem('windisle-backup-local', JSON.stringify({ at: Date.now(), data: JSON.stringify(G) }));
