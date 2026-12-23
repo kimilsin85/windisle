@@ -163,7 +163,7 @@ body.hd2d #buffs span{border-radius:2px;border:2px solid #c9a15a}
     <div id="loadbar"><i></i></div>
     <div id="loadmsg">3D 모델 불러오는 중 · PC 키보드·마우스 전용 · 자동 저장</div>
   </div>
-  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · <b id="ver">버전 2026.12.23-1330</b></div>
+  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · <b id="ver">버전 2026.12.23-1337</b></div>
 </div>
 
 <div id="res" class="hud" hidden></div>
@@ -986,7 +986,7 @@ function addWeapon(t,r,eq,quiet){const A2=G.arms||(G.arms={inv:[],eq:0,nid:1});c
  if(eq)equip(it.id,true);return it}
 function rollRar(b=0){const w=[[60,28,10,2],[30,40,24,6],[0,0,72,28],[0,0,50,50]][Math.min(3,b)];let x=Math.random()*100;for(let i=0;i<4;i++){if(x<w[i])return i;x-=w[i]}return 0}
 const rollType=()=>['pistol','pistol','shotgun','rocket','mg'][Math.floor(Math.random()*5)];
-function showGun(){if(!PL)return;setTool(PL.c,'gun');const g=PL.c.tools&&PL.c.tools.gun;if(g&&g.children[0])g.children[0].scale.setScalar(curW().sc||1)}
+function showGun(){if(!PL)return;setTool(PL.c,'gun');const g=PL.c.tools&&PL.c.tools.gun;if(g&&g.children[0])g.children[0].scale.setScalar(2.6*(curW().sc||1))}
 function equip(id,quiet){const A2=arms(),old=curItem();if(old)old.a=MAG.n;A2.eq=id;const it=curItem(),W=curW();MAG.max=W.mag||0;MAG.n=it?(it.a??MAG.max):0;MAG.n=Math.min(MAG.n,MAG.max);MAG.rl=0;MAG.rt=W.rl;
  if(PL&&PL.c.tools){if(it&&AIM.on)showGun();else if(!it)setTool(PL.c,null)}if(!quiet)toast(`${W.ic} ${wname(it)} 장착`)}
 function cycleWeapon(){const A2=arms(),ids=[0,...A2.inv.map(i=>i.id)];const k=ids.indexOf(A2.eq);equip(ids[(k+1)%ids.length]);snd(null,{v:.25,f:900,t:'bandpass',d:.08})}
@@ -1500,7 +1500,10 @@ function updatePlayer(dt){updFlash(PL.c,dt);
  {const k=(AIM.k>.05&&hasGun()&&!PL.swim&&!(PL.rollT>0)&&!(PL.melT>0))?AIM.k:0;PL.aimK=lerp(PL.aimK||0,k,Math.min(1,dt*14));const ak=PL.aimK,C=PL.c;
   if(ak>.01){if(!C.arR){C.arR=C.o.getObjectByName('arm-right');C.arL=C.o.getObjectByName('arm-left');C.aimQ={};const clip=(C.acts['holding-right']||{})._clip;if(clip)for(const tr of clip.tracks){const m=tr.name.match(/(arm-right|arm-left)\.quaternion/);if(m)C.aimQ[m[1]]=new THREE.Quaternion().fromArray(tr.values,0)}}
    if(C.cur!=='holding-right'&&C.cur!=='holding-right-shoot'){if(C.arR&&C.aimQ['arm-right'])C.arR.quaternion.slerp(C.aimQ['arm-right'],ak);if(C.arL&&C.aimQ['arm-left'])C.arL.quaternion.slerp(C.aimQ['arm-left'],ak)}
-   if(C.tools&&C.tools.gun&&!C.tools.gun.visible&&k>.5)setTool(C,'gun')}}
+   if(C.tools&&C.tools.gun&&!C.tools.gun.visible&&k>.5)setTool(C,'gun');
+   const Q=window.__GQ||{rx:1.5708,s:1.2,py:-.07,pz:.45,lm:0,ly:0,lx:0};const g=C.tools&&C.tools.gun;if(g){if(!g.userData.base)g.userData.base={s:g.scale.x,p:g.position.clone(),r:g.rotation.x};const B=g.userData.base;g.scale.setScalar(B.s*lerp(1,Q.s,ak));g.rotation.x=lerp(B.r,Q.rx,ak);g.position.set(B.p.x,lerp(B.p.y,Q.py,ak),lerp(B.p.z,Q.pz,ak))}
+   if(Q.lm&&C.arL&&C.arR){const q=C.arR.quaternion,m=new THREE.Quaternion(q.x,-q.y,-q.z,q.w);m.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(Q.lx,Q.ly,0)));C.arL.quaternion.slerp(m,ak)}}
+  else{const g=C.tools&&C.tools.gun;if(g&&g.userData.base){const B=g.userData.base;g.scale.setScalar(B.s);g.rotation.x=B.r;g.position.copy(B.p)}}}
  PL.c.o.position.set(PL.x,PL.swim?PL.y+.45:PL.y,PL.z);PL.c.o.rotation.set(PL.swim?(moving?1.1:.4):0,PL.h,0,'YXZ');
  if(PL.spinT>0){PL.spinT-=dt;PL.c.o.rotation.y=PL.h+(1-PL.spinT/.5)*TAU}
  if(PL.rollT>0){const th=(1-PL.rollT/.5)*TAU,hp=.45;PL.c.o.rotation.x=th;PL.c.o.position.y+=hp-hp*Math.cos(th);PL.c.o.position.x-=Math.sin(PL.h)*hp*Math.sin(th);PL.c.o.position.z-=Math.cos(PL.h)*hp*Math.sin(th)}
