@@ -36,7 +36,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .box .row{display:flex;justify-content:space-between;font-size:13px;color:#cfe3ea;margin-bottom:3px}
 .bar{height:10px;border-radius:5px;background:#26424d;overflow:hidden;margin-bottom:8px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,#e8692c,#ffb36b);width:100%}
-#hpbox .bar i{background:linear-gradient(90deg,#c8323c,#ff7a6b)} #tutSide{position:fixed;left:12px;bottom:200px;z-index:5;font:inherit;font-weight:700;font-size:15px;color:#fff;background:#e8692c;border:3px solid #ffd08a;border-radius:24px;padding:9px 18px;box-shadow:0 0 0 2px #140c06,0 0 14px rgba(255,160,60,.75);cursor:pointer;text-align:left;animation:tsGlow 2.4s ease-in-out infinite} #tutSide small{display:block;font-size:11px;font-weight:400;opacity:.9} #tutSide:hover{background:#ff7d3a;transform:translateY(-1px)} @keyframes tsGlow{50%{box-shadow:0 0 0 2px #140c06,0 0 22px rgba(255,180,80,.95)}}
+#hpbox .bar i{background:linear-gradient(90deg,#c8323c,#ff7a6b)} #mercHud{position:fixed;z-index:5;display:flex;flex-direction:column;gap:6px;pointer-events:none}#mercHud .mh{background:rgba(20,12,6,.82);border:2px solid #6b4a2a;border-radius:8px;padding:5px 8px;min-width:150px;color:#fff;font-size:13px;font-weight:700}#mercHud .mh b{display:flex;justify-content:space-between;gap:8px}#mercHud .mh b span{color:#bcd;font-weight:400;font-size:12px}#mercHud .mb{height:9px;background:#1a1a1a;border-radius:5px;margin-top:3px;overflow:hidden}#mercHud .mb i{display:block;height:100%;background:linear-gradient(#9fd2ff 0 35%,#3d8ef0 35%);transition:width .15s}#mercHud .mh.dn{border-color:#8a2a2a;opacity:.85}#mercHud .mh.dn .mb i{background:#555}#mercHud .mh.dn b span{color:#ff8a7a}#mercHud .mh.hit{animation:mhhit .3s}@keyframes mhhit{0%{border-color:#ff4a3a;transform:translateX(-3px)}50%{transform:translateX(3px)}} #tutSide{position:fixed;left:12px;bottom:200px;z-index:5;font:inherit;font-weight:700;font-size:15px;color:#fff;background:#e8692c;border:3px solid #ffd08a;border-radius:24px;padding:9px 18px;box-shadow:0 0 0 2px #140c06,0 0 14px rgba(255,160,60,.75);cursor:pointer;text-align:left;animation:tsGlow 2.4s ease-in-out infinite} #tutSide small{display:block;font-size:11px;font-weight:400;opacity:.9} #tutSide:hover{background:#ff7d3a;transform:translateY(-1px)} @keyframes tsGlow{50%{box-shadow:0 0 0 2px #140c06,0 0 22px rgba(255,180,80,.95)}}
 #guns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #guns div{font-size:12px;text-align:center;color:#cfe3ea}
 #guns .bar{height:7px;margin:3px 0 0}#guns .bar i{background:#9fe3ff}
@@ -178,7 +178,7 @@ body.hd2d #buffs span{border-radius:2px;border:2px solid #c9a15a}
     <div id="loadbar"><i></i></div>
     <div id="loadmsg">3D 모델 불러오는 중 · PC 키보드·마우스 전용 · 자동 저장</div>
   </div>
-  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · <b id="ver">버전 2026.12.24-2119</b></div>
+  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · <b id="ver">버전 2026.12.24-2139</b></div>
 </div>
 
 <div id="res" class="hud" hidden></div>
@@ -186,6 +186,7 @@ body.hd2d #buffs span{border-radius:2px;border:2px solid #c9a15a}
 <div id="wind" class="hud" hidden><div id="dial"><div id="warrow"></div></div>바람<span id="clock"></span></div>
 <div id="topbtns" hidden><button id="loginBtn" hidden>Google 로그인</button><button id="styleBtn">화풍</button><button id="fxqBtn">이펙트: 높음</button><button id="camBtn">카메라</button><button id="armsBtn">가방 I</button><button id="skBtn">스킬 K</button><button id="lookBtn">꾸미기 C</button><button id="fillBtn">재료 채우기</button><button id="unstuckBtn">탈출 Y</button><button id="helpBtn">조작법 H</button><button id="muteBtn">소리 M</button></div>
 <button id="tutSide" hidden>▶ 체험 다시 보기<small>Lv.5까지 · 기록은 그대로</small></button>
+<div id="mercHud" hidden></div>
 <div id="hpbox" class="hud box" hidden>
   <div class="row"><span id="lvT" style="color:#ffd08a;font-weight:700">Lv.1</span><span style="flex:1;margin:6px 0 0 10px"><span class="xpbar"><i id="xpB"></i></span></span></div>
   <div class="row"><span>체력</span><span id="phpT"></span></div>
@@ -1610,20 +1611,23 @@ function buildGuard(){const c=makeChar('cm_f',1.8);const y=terrainH(GUARD_P.x,GU
  const hd=c.o.getObjectByName('head');if(hd){const cap=mesh(new THREE.CylinderGeometry(.24,.23,.13,12),M(0x1f3d7a),false);cap.position.y=.31;hd.add(cap);const vz=mesh(new THREE.BoxGeometry(.3,.03,.16),M(0x111111),false);vz.position.set(0,.26,.2);hd.add(vz);const bd=mesh(new THREE.BoxGeometry(.08,.06,.02),M(0xf3c64b),false);bd.position.set(0,.33,.235);hd.add(bd)}
  guardNPC=c;MIXERS.push(c.mx);const f=put('flag',0,GUARD_P.x+2.2,GUARD_P.z-1.5);f.scale.setScalar(1.6);f.traverse(m=>{if(m.isMesh&&m.material.color&&m.material.color.getHSL({}).l>.6){m.material=m.material.clone();m.material.color.setHex(0x2f6bd6)}});
  const b=put('bench',0,GUARD_P.x-2,GUARD_P.z+1.4,.4);}
-const MERC_T={sword:{n:'검사 용병',hp:90,cost:{gold:120},model:'cm_b',dmg:1.5,rng:2.3,d:'칼로 근접 공격 · 체력이 높음'},gun:{n:'사수 용병',hp:60,cost:{gold:150,iron:4},model:'cf_c',dmg:.7,rng:15,d:'멀리서 총으로 지원'}};
+const MERC_T={sword:{n:'검사 용병',hp:90,cost:{gold:120},rv:{gold:60},model:'cm_b',dmg:1.5,rng:2.3,d:'칼로 근접 공격 · 체력이 높음'},gun:{n:'사수 용병',hp:60,cost:{gold:150,iron:4},rv:{gold:75},model:'cf_c',dmg:.7,rng:15,d:'멀리서 총으로 지원'}};
 const MERCS=[];
-function spawnMerc(t){const D=MERC_T[t],c=makeChar(D.model,1.75);scene.add(c.o);play(c,'idle');const hd=c.o.getObjectByName('head');if(hd){const bn=mesh(new THREE.CylinderGeometry(.215,.215,.09,12),M(0x2f6bd6),false);bn.position.y=.3;hd.add(bn)}
+function spawnMerc(t,dn){const D=MERC_T[t],c=makeChar(D.model,1.75);scene.add(c.o);play(c,'idle');const hd=c.o.getObjectByName('head');if(hd){const bn=mesh(new THREE.CylinderGeometry(.215,.215,.09,12),M(0x2f6bd6),false);bn.position.y=.3;hd.add(bn)}
  setTool(c,t==='gun'?'gun':'sword');const bar=new THREE.Group(),bg=new THREE.Sprite(new THREE.SpriteMaterial({color:0x1a1a1a,depthTest:false})),fl=new THREE.Sprite(new THREE.SpriteMaterial({color:0x4aa8ff,depthTest:false}));
  bg.material.userData=fl.material.userData=NOOUT;bg.scale.set(1.3,.18,1);fl.scale.set(1.2,.11,1);fl.center.set(0,.5);fl.position.x=-.6;bg.renderOrder=fl.renderOrder=10;bar.add(bg,fl);scene.add(bar);
- const k=MERCS.length,m={t,c,bar,fl,x:PL.x+(k?2:-2),z:PL.z+2,h:PL.h,hp:D.hp,mhp:D.hp,cool:0,down:0,slot:k?1:-1};c.o.position.set(m.x,terrainH(m.x,m.z),m.z);MERCS.push(m);return m}
-function mercsInit(){if(!G.mercs)G.mercs=[];G.mercs.forEach(t=>spawnMerc(t))}
+ const k=MERCS.length,m={t,c,bar,fl,x:PL.x+(k?2:-2),z:PL.z+2,h:PL.h,hp:dn?0:D.hp,mhp:D.hp,cool:0,down:dn?1:0,gone:dn?1:0,slot:k?1:-1};c.o.position.set(m.x,terrainH(m.x,m.z),m.z);if(dn){c.o.visible=bar.visible=false}MERCS.push(m);return m}
+function mercsInit(){if(!G.mercs)G.mercs=[];if(!G.mdn)G.mdn=[];G.mdn.length=G.mercs.length;G.mercs.forEach((t,i)=>spawnMerc(t,!!G.mdn[i]))}
+function mercHud(){const el=$('mercHud');if(!el)return;const show=started&&MERCS.length&&!PL.aboard&&!PL.dead;if(el.hidden===!!show)el.hidden=!show;if(!show)return;const r=$('hpbox').getBoundingClientRect();if(r.width){el.style.left=(r.right+10)+'px';el.style.bottom=(innerHeight-r.bottom)+'px'}
+ while(el.children.length<MERCS.length){const d=document.createElement('div');d.className='mh';d.innerHTML='<b><em></em><span></span></b><div class="mb"><i></i></div>';el.appendChild(d)}while(el.children.length>MERCS.length)el.lastChild.remove();
+ MERCS.forEach((m,i)=>{const d=el.children[i],D=MERC_T[m.t],dn=m.down>0,k=dn?'dn':'';if(d.dataset.k!==k){d.dataset.k=k;d.classList.toggle('dn',dn)}d.querySelector('em').textContent=(m.t==='gun'?'🔫 ':'⚔ ')+D.n.replace(' 용병','');d.querySelector('span').textContent=dn?'💀 쓰러짐 · 초소에서 부활':Math.ceil(m.hp)+' / '+m.mhp;d.querySelector('i').style.width=(dn?0:Math.max(0,m.hp)/m.mhp*100)+'%';if(m.hitT>0){m.hitT=0;d.classList.remove('hit');void d.offsetWidth;d.classList.add('hit')}})}
 function mercStep(m,h,s,dt){const nx=m.x+Math.sin(h)*s*dt,nz=m.z+Math.cos(h)*s*dt;if(terrainH(nx,nz)>-.6&&(!fortBlock(nx,nz,.6)||fortBlock(m.x,m.z,.6))){m.x=nx;m.z=nz;return true}return false}
 function updateMercs(dt){for(const m of MERCS){const D=MERC_T[m.t];m.cool-=dt;{const mh=Math.round(D.hp*(1+.25*skl('merc')));if(m.mhp!==mh){m.hp*=mh/m.mhp;m.mhp=mh}}
  if(PL.aboard||PL.dead){m.c.o.visible=m.bar.visible=false;continue}m.c.o.visible=true;
- if(Math.hypot(m.x-PL.x,m.z-PL.z)>40){m.x=PL.x-Math.sin(PL.h)*2.5+m.slot*1.5;m.z=PL.z-Math.cos(PL.h)*2.5;m.down=0}
+ if(m.down>0){if(m.gone){m.c.o.visible=m.bar.visible=false;continue}m.dt=(m.dt||0)+dt;if(m.c.cur!=='die')play(m.c,'die',.1,true);m.c.mx.update(dt);m.bar.visible=false;if(m.dt>3.2){m.gone=1;m.c.o.visible=false;const q=V(m.x,terrainH(m.x,m.z)+.8,m.z);puff(q,{c:0xdde6ff,s:2,life:.7});sparkle(q,0x9fd2ff,10)}continue}
+ if(Math.hypot(m.x-PL.x,m.z-PL.z)>40){m.x=PL.x-Math.sin(PL.h)*2.5+m.slot*1.5;m.z=PL.z-Math.cos(PL.h)*2.5}
  let want='idle';
- if(m.down>0){m.down-=dt;if(m.down<=0){m.hp=m.mhp*.6;toast(`${D.n}가 다시 일어났습니다`)}else{if(m.c.cur!=='die')play(m.c,'die',.1,true);m.c.mx.update(dt);m.bar.visible=false;continue}}
- const mz=fortZone(m.x,m.z);let tg=null,td=1e9;for(const a of ANIMALS){if(a.dead||!(ANI[a.type].aggro||ANI[a.type].human))continue;const d=Math.hypot(a.x-m.x,a.z-m.z);if(d<22&&d<td&&Math.hypot(a.x-PL.x,a.z-PL.z)<32&&(!a.fort||a.fz===mz)){td=d;tg=a}}
+  const mz=fortZone(m.x,m.z);let tg=null,td=1e9;for(const a of ANIMALS){if(a.dead||!(ANI[a.type].aggro||ANI[a.type].human))continue;const d=Math.hypot(a.x-m.x,a.z-m.z);if(d<22&&d<td&&Math.hypot(a.x-PL.x,a.z-PL.z)<32&&(!a.fort||a.fz===mz)){td=d;tg=a}}
  if(tg){const toT=Math.atan2(tg.x-m.x,tg.z-m.z);m.h+=angDiff(m.h,toT)*Math.min(1,dt*8);
   if(m.t==='sword'){if(td>D.rng){mercStep(m,m.h,6.5,dt);want='sprint'}else if(m.cool<=0){m.cool=1;play(m.c,'attack-melee-right',.08,true,1.6);setTimeout(()=>{if(!tg.dead&&Math.hypot(tg.x-m.x,tg.z-m.z)<D.rng+.8){hitAnimal(tg,D.dmg*(1+.2*skl('merc')));sparkle(V(tg.x,terrainH(tg.x,tg.z)+1,tg.z),0xbfe0ff,5)}},180)}}
   else{if(td>D.rng){mercStep(m,m.h,5.5,dt);want='walk'}else if(td<6){mercStep(m,toT+Math.PI,4,dt);want='walk'}
@@ -1632,10 +1636,11 @@ function updateMercs(dt){for(const m of MERCS){const D=MERC_T[m.t];m.cool-=dt;{c
  else{const tx=PL.x-Math.sin(PL.h)*2.6+Math.cos(PL.h)*m.slot*1.8,tz=PL.z-Math.cos(PL.h)*2.6-Math.sin(PL.h)*m.slot*1.8,d=Math.hypot(tx-m.x,tz-m.z);
   if(d>1.2){const h=Math.atan2(tx-m.x,tz-m.z);m.h+=angDiff(m.h,h)*Math.min(1,dt*8);mercStep(m,m.h,Math.min(9.5,d*2.2),dt)||mercStep(m,m.h+1.2,4,dt);want=d>5?'sprint':'walk'}else m.h+=angDiff(m.h,PL.h)*Math.min(1,dt*3);m.hp=Math.min(m.mhp,m.hp+dt*3)}
  const busy=['attack-melee-right','holding-right-shoot'].includes(m.c.cur)&&m.c.acts[m.c.cur].isRunning();if(!busy&&m.c.cur!==want)play(m.c,want,.15);
- m.c.o.position.set(m.x,terrainH(m.x,m.z),m.z);m.c.o.rotation.y=m.h;m.c.mx.update(dt);m.bar.visible=m.hp<m.mhp;m.bar.position.set(m.x,terrainH(m.x,m.z)+2.3,m.z);m.fl.scale.x=1.2*Math.max(0,m.hp)/m.mhp}}
-function hurtMerc(m,n){if(m.down>0)return;m.hp-=n;puff(V(m.x,terrainH(m.x,m.z)+1.2,m.z),{c:0xff3030,s:1,life:.3});if(m.hp<=0){m.hp=0;m.down=15;toast(`${MERC_T[m.t].n}가 쓰러졌습니다 (15초 뒤 회복)`)}}
-function hireMerc(t){if(MERCS.length>=2||!canPay(MERC_T[t].cost))return;pay(MERC_T[t].cost);G.mercs.push(t);spawnMerc(t);toast(`${MERC_T[t].n} 고용! 당신을 따라다니며 함께 싸웁니다`);sGood()}
-function fireMerc(i){const m=MERCS[i];if(!m)return;scene.remove(m.c.o,m.bar);MERCS.splice(i,1);G.mercs.splice(i,1);MERCS.forEach((q,k)=>q.slot=k?1:-1);toast('용병을 해고했습니다')}
+ m.c.o.position.set(m.x,terrainH(m.x,m.z),m.z);m.c.o.rotation.y=m.h;m.c.mx.update(dt);m.bar.visible=true;m.bar.position.set(m.x,terrainH(m.x,m.z)+2.3,m.z);m.fl.scale.x=1.2*Math.max(0,m.hp)/m.mhp}}
+function hurtMerc(m,n){if(m.down>0)return;m.hp-=n;m.hitT=1;puff(V(m.x,terrainH(m.x,m.z)+1.2,m.z),{c:0xff3030,s:1,life:.3});if(m.hp<=0){m.hp=0;m.down=1;m.dt=0;m.gone=0;const i=MERCS.indexOf(m);if(!G.mdn)G.mdn=[];G.mdn[i]=1;const q=V(m.x,terrainH(m.x,m.z)+1,m.z);puff(q,{c:0x5a1010,s:2.4,life:.6});ringFx(V(m.x,terrainH(m.x,m.z),m.z),0xff4a3a,3.5,.6);sfx('hit-heavy',q,{v:.7,rate:.8});sfx('dispel',q,{v:.5,rate:.7});bigText(`💀 ${MERC_T[m.t].n} 쓰러짐`,'#ff7a6a');toast(`${MERC_T[m.t].n}가 쓰러졌습니다. 해경 초소에서 금화 ${MERC_T[m.t].rv.gold}로 다시 살릴 수 있어요`);save()}}
+function reviveMerc(i){const m=MERCS[i];if(!m||!(m.down>0))return;const D=MERC_T[m.t];if(!canPay(D.rv))return;pay(D.rv);m.down=0;m.gone=0;m.dt=0;m.hp=m.mhp;G.mdn[i]=0;m.x=PL.x-Math.sin(PL.h)*2.4+m.slot*1.6;m.z=PL.z-Math.cos(PL.h)*2.4;m.c.o.visible=true;m.c.o.position.set(m.x,terrainH(m.x,m.z),m.z);play(m.c,'idle',.05);const q=V(m.x,terrainH(m.x,m.z),m.z);ringFx(q,0x9fd2ff,3,.7);sparkle(V(q.x,q.y+1.2,q.z),0xffe9a0,18);puff(V(q.x,q.y+.5,q.z),{c:0xcfe6ff,s:2,life:.6});sfx('heal',q,{v:.7});sfx('level-up',null,{v:.35});bigText(`✨ ${D.n} 복귀!`,'#9fd2ff');toast(`${D.n}가 다시 함께합니다`);save()}
+function hireMerc(t){if(MERCS.length>=2||!canPay(MERC_T[t].cost))return;pay(MERC_T[t].cost);G.mercs.push(t);if(!G.mdn)G.mdn=[];G.mdn[G.mercs.length-1]=0;spawnMerc(t);toast(`${MERC_T[t].n} 고용! 당신을 따라다니며 함께 싸웁니다`);sGood()}
+function fireMerc(i){const m=MERCS[i];if(!m)return;scene.remove(m.c.o,m.bar);MERCS.splice(i,1);G.mercs.splice(i,1);if(G.mdn)G.mdn.splice(i,1);MERCS.forEach((q,k)=>q.slot=k?1:-1);toast('용병을 해고했습니다')}
 const CG=[];let cgT=8;
 function spawnCG(i){const e=newShip(false);e.cg=true;e.hp=e.mhp=160;e.can=2;e.vmax=11;e.seed=i*3.1;const a=i*Math.PI+.4+Math.random();e.x=Math.cos(a)*235;e.z=Math.sin(a)*235;e.h=Math.atan2(-Math.sin(a),Math.cos(a));
  e.model=buildShipModel({pir:false,big:false,can:2});e.model.g.traverse(m=>{if(m.isMesh&&m.material&&m.material.color){const l=m.material.color.getHSL({}).l;if(l>.75){m.material=m.material.clone();m.material.color.setHex(0x3a74e0)}}});scene.add(e.model.g);CG.push(e)}
@@ -1649,7 +1654,7 @@ function updateCG(dt){for(let i=CG.length-1;i>=0;i--){const e=CG[i];e.cool[0]-=d
  if(CG.length<2){cgT-=dt;if(cgT<=0){spawnCG(CG.length);cgT=90}}}
 function guardMenu(){let h=`<p class="sub">바람섬을 지키는 해경 초소입니다. 오늘의 현상금을 확인하고 용병을 고용하세요.</p><h3>📜 오늘의 현상금 (매일 바뀜)</h3>`;
  h+=G.bnt.list.map(b=>stRow(`${b.done?'✔ ':''}${BNT[b.k].n}`,`${b.got} / ${b.goal}`,b.done?'완료':`금화 ${b.gold}, 부품 ${b.parts}`,'',b.done?'done':'')).join('');
- h+=`<h3>⚔ 용병 (${MERCS.length}/2)</h3>`+MERCS.map((m,i)=>stRow(MERC_T[m.t].n,`체력 ${Math.round(m.hp)}/${m.mhp}${m.down>0?' · 쓰러짐':''}`,'고용 중',`<button data-a="fire:${i}">해고</button>`,'done')).join('');
+ h+=`<h3>⚔ 용병 (${MERCS.length}/2)</h3>`+MERCS.map((m,i)=>m.down>0?stRow(MERC_T[m.t].n,'💀 쓰러짐 · 다시 살리면 체력이 가득 찬 채로 돌아옵니다',costTxt(MERC_T[m.t].rv),`<button data-a="mrev:${i}" ${canPay(MERC_T[m.t].rv)?'':'disabled'}>부활</button> <button data-a="fire:${i}">해고</button>`,'',!canPay(MERC_T[m.t].rv)):stRow(MERC_T[m.t].n,`체력 ${Math.round(m.hp)}/${m.mhp}`,'고용 중',`<button data-a="fire:${i}">해고</button>`,'done')).join('');
  h+=Object.entries(MERC_T).map(([t,x])=>stRow(x.n+' 고용',x.d,costTxt(x.cost),`<button data-a="hire:${t}" ${MERCS.length<2&&canPay(x.cost)?'':'disabled'}>고용</button>`,'',!canPay(x.cost))).join('');
  h+=`<h3>🏘 이주 공고</h3>`+stRow('이주민 받기',`빈 오두막이 있으면 주민 1명이 이사 옵니다 (주민 ${G.vil.ppl.length}/${G.vil.huts})`,costTxt(MOVEC),`<button data-a="move" ${canPay(MOVEC)&&G.vil.ppl.length<G.vil.huts?'':'disabled'}>공고 내기</button>`);
  h+=`<h3>⛵ 해경 순찰선</h3>`+stRow('순찰선',`바람섬 바다를 돌며 해적선과 싸웁니다`,`${CG.filter(e=>!e.sinking).length}척 활동 중`,'','done');return h}
@@ -2276,6 +2281,7 @@ $('mB').addEventListener('click',e=>{const a=e.target.closest('button')?.dataset
  if(a.startsWith('wstart')){closeMenu();waveStart(+(a.split(':')[1]||0));return}if(a==='kraken'){closeMenu();krStart();return}if(a==='endless'){closeMenu();endlessStart();return}
  if(a.startsWith('ferry:')){closeMenu();ferry(a.slice(6)==='go');return}
  if(a.startsWith('hire:')){hireMerc(a.slice(5));save();renderMenu();renderRes();return}
+ if(a.startsWith('mrev:')){reviveMerc(+a.slice(5));save();renderMenu();return}
  if(a.startsWith('fire:')){fireMerc(+a.slice(5));save();renderMenu();return}
  if(a==='sword'){if(G.sword||!canPay(SWC))return;pay(SWC);G.sword=true;toast('커틀러스 제작 완료! Q로 칼 3연베기');sGood();save();renderRes();openMenu('market');return}
  if(a==='gun'){if(G.gun||!canPay(GUNC))return;pay(GUNC);G.gun=true;addWeapon('mg',0,true,true);toast('기관총 제작 완료! 마우스 왼쪽을 누르고 있으면 연발합니다');sGood();save();renderRes();openMenu('market');return}
@@ -2873,6 +2879,22 @@ function sailShip(s,dt,vmax){const wf=.5+.5*Math.cos(angDiff(s.h,windTo));const 
  const sh=Math.sin(s.h),ch=Math.cos(s.h),nx=s.x+sh*s.v*dt,nz=s.z+ch*s.v*dt,sg=Math.sign(s.v||1);
  if(terrainH(nx+sh*HL*.78*sg,nz+ch*HL*.78*sg)>-1.4||terrainH(nx,nz)>-1.6){if(Math.abs(s.v)>5&&!s.pir&&!s.cg){s.hp-=4;shake=.4;toast('좌초! 선체가 긁혔습니다');sfx('crate-break',null,{v:.7});sfx('thud',null,{v:.6})}s.v*=-.25}else{s.x=nx;s.z=nz}
  const r=Math.hypot(s.x,s.z);if(r>980){s.x*=980/r;s.z*=980/r;s.v*=.5}}
+const SCALL={t:0,chk:0,ok:0};
+function shoreNear(){if(PL.swim)return 1;for(let k=0;k<12;k++){const a=k/12*Math.PI*2;for(const d of[5,10,15])if(terrainH(PL.x+Math.sin(a)*d,PL.z+Math.cos(a)*d)<-.8)return 1}return 0}
+function shipSpotOk(x,z,h){const sh=Math.sin(h),ch=Math.cos(h);for(const[f,sd]of[[0,0],[1,0],[-1,0],[1.25,0],[-1.25,0],[0,1],[0,-1],[.6,1],[.6,-1],[-.6,1],[-.6,-1]]){const px=x+sh*HL*f+ch*(HW+1)*sd,pz=z+ch*HL*f-sh*(HW+1)*sd;if(terrainH(px,pz)>-2.4)return false}
+ if(Math.hypot(x-DOCK.x,z-DOCK.z)<34||Math.hypot(x-PORT.x,z-PORT.z)<40)return false;for(const e of[...EN,...CG])if(e.alive!==false&&!e.sinking&&Math.hypot(e.x-x,e.z-z)<HL*2.4)return false;if(WRK&&WRK.e&&Math.hypot(WRK.e.x-x,WRK.e.z-z)<60)return false;return true}
+function shipCallSpot(){let best=null;for(let d=PL.swim?12:16;d<=72&&!best;d+=4)for(let k=0;k<32;k++){const a=k/32*Math.PI*2,x=PL.x+Math.sin(a)*d,z=PL.z+Math.cos(a)*d;for(const h of[a+Math.PI/2,a-Math.PI/2,a]){if(shipSpotOk(x,z,h)){best={x,z,h};break}}if(best)break}return best}
+function shipCall(){if(!G.launched||PS.state!=='float')return false;if(!shoreNear())return false;
+ const no=m=>{toast(m);sfx('click-soft',null,{v:.4});return true};
+ if(PS.sinking)return no('배가 가라앉는 중이에요. 바람섬 부두로 돌아갑니다');if(PS.rise>0)return true;
+ if(WAVE.on)return no('생존전 중에는 배를 부를 수 없어요');if(KR.on)return no('크라켄전 중에는 배를 부를 수 없어요');if(FM||COOK)return true;
+ if(ANIMALS.some(a=>!a.dead&&(ANI[a.type].aggro||ANI[a.type].human)&&Math.hypot(a.x-PL.x,a.z-PL.z)<14))return no('적이 가까이 있어요! 먼저 물리치고 배를 부르세요');
+ if(SCALL.t>0)return no(`배를 다시 부르려면 ${Math.ceil(SCALL.t)}초 기다리세요`);
+ const sp=shipCallSpot();if(!sp)return no('배가 들어올 만큼 깊은 바다가 가까이 없어요. 탁 트인 해변으로 가 보세요');
+ PS.x=sp.x;PS.z=sp.z;PS.h=sp.h;PS.v=0;PS.sail=0;PS.rud=0;PS.rise=1.8;PS.sinkY=9;SCALL.t=15;
+ const c=V(sp.x,waveH(sp.x,sp.z),sp.z);ringFx(c,0xcfe9ff,HL*1.3,1,.3);for(let k=0;k<14;k++)setTimeout(()=>puff(V(sp.x+rv(HL),c.y+.6,sp.z+rv(HL)),{c:0xe8f2ff,s:3.5,life:1.4}),k*60);
+ sfx('portal',c,{v:.6,rate:.55,r:120});sfx('whoosh',c,{v:.5,rate:.6,r:120});setTimeout(()=>{sfx('splash',c,{v:.9,rate:.7,r:150});shake=Math.max(shake,.25);for(let k=0;k<10;k++)puff(V(sp.x+rv(HW*2),c.y+.4,sp.z+rv(HL*1.4)),{c:0xffffff,s:2.6,life:.8})},1300);
+ toast('⛵ 내 배를 불렀습니다! 물 위로 떠오르면 가까이 가서 F로 오르세요');return true}
 function floatShip(s,dt){const sh=Math.sin(s.h),ch=Math.cos(s.h);
  const hb=waveH(s.x+sh*12,s.z+ch*12),hs=waveH(s.x-sh*12,s.z-ch*12),hl=waveH(s.x+ch*4.6,s.z-sh*4.6),hr=waveH(s.x-ch*4.6,s.z+sh*4.6);
  s.y=(hb+hs+hl+hr)/4-s.sinkY;if(s.raid){s.pitch*=.9;s.roll*=.9}s.pitch=lerp(s.pitch,Math.atan2(hs-hb,12)+(s.sinking?s.sinking*.06:0),dt*4);
@@ -2929,6 +2951,7 @@ function onKey(c){
    else{const ch=Math.cos(PS.h),sh=Math.sin(PS.h);PL.x=PS.x+ch*(HW+2.5);PL.z=PS.z-sh*(HW+2.5);PL.y=PS.y+DECK_Y;PL.vy=4;PL.h=PS.h+Math.PI/2;toast('바다로 뛰어들었습니다! 배 옆에서 F로 다시 오를 수 있어요')}
    play(PL.c,'idle')}
   else if(G.launched&&PS.state==='float'&&Math.hypot(PL.x-PS.x,PL.z-PS.z)<26){PL.aboard=true;PL.swim=false;PS.model.g.add(PL.c.o);PL.c.o.position.set(0,DECK_Y+.05,-4.2*SK);PL.c.o.rotation.set(0,0,0);play(PL.c,'idle');dist=50;pitch=.32;yaw=PS.h+Math.PI;toast('승선! W로 돛을 올리세요')}
+  else shipCall();
   return}
  if(PL.aboard){if(c==='KeyW'||c==='ArrowUp')PS.sail=Math.min(2,PS.sail+1);if(c==='KeyS'||c==='ArrowDown')PS.sail=Math.max(0,PS.sail-1);
   if(c==='Space'){dragonFire();return}
@@ -4104,6 +4127,7 @@ function update(dt){tutUpdate(dt);nightBats(dt);updWright(dt);updCows(dt);updSia
   if(PL.aboard&&!PS.sinking){sailShip(PS,dt,shipV()*(bst?3.8:1));if(bst){PS.v=Math.min(PS.v+dt*14,shipV()*3.8);const ch=Math.cos(PS.h),sh=Math.sin(PS.h);for(let i=0;i<2;i++){const sd=i?1:-1;puff(V(PS.x-sh*HL+ch*sd*2.4,PS.y+.4,PS.z-ch*HL-sh*sd*2.4),{c:0xffffff,s:2.6,grow:3,v:V(-sh*6+rv(2),2+Math.random()*2,-ch*6+rv(2)),life:.8,op:.85})}
    if(Math.random()<dt*10)puff(V(PS.x-sh*(HL-1),PS.y+DECK_Y+1,PS.z-ch*(HL-1)),{c:0x9fe3ff,s:.8,grow:2,v:V(-sh*4,1,-ch*4),life:.5,op:.7})}}else if(!PL.aboard){PS.v*=Math.max(0,1-dt*.8);PS.rud=0;if(PS.v>.2){PS.x+=Math.sin(PS.h)*PS.v*dt;PS.z+=Math.cos(PS.h)*PS.v*dt}}
   PS.cool[0]-=dt;PS.cool[1]-=dt;PS.dcool=(PS.dcool||0)-dt;if(G.turtle&&PS.model){const sp=PS.sail?1.6+PS.sail:0;PS.model.g.children.forEach(m=>{if(m.userData.oar)m.rotation.x=sp?Math.sin(T*sp+m.userData.k*.35)*.45:0})}
+  if(SCALL.t>0)SCALL.t-=dt;if(PS.rise>0){PS.rise-=dt;const k=Math.max(0,PS.rise/1.8);PS.sinkY=9*k*k;if(PS.rise<=0){PS.rise=0;PS.sinkY=0}}
   if(PS.sinking){PS.sinking+=dt;PS.sinkY+=dt*.7;if(PS.sinking>4){PS.sinking=0;PS.sinkY=0;PS.x=DOCK.x;PS.z=DOCK.z;PS.h=0;PS.v=0;PS.sail=0;PS.hp=shipMax()*.5;G.res.gold=Math.floor(G.res.gold*.7);
    const lost=G.cargo;G.cargo=0;renderCargo();EN.forEach(e=>scene.remove(e.model.g));EN.length=0;waveT=25;toast(`조선소로 예인되었습니다 (금화 30%${lost?`, 특산품 ${lost}상자`:''} 손실)`);renderRes();save()}}
   floatShip(PS,dt);if(PL.aboard){const f=camShipFwd(dt);focus.lerp(tmp.set(PS.x+f.x,PS.y+5,PS.z+f.z),Math.min(1,dt*6))}else camShipFwd(dt);
@@ -4169,11 +4193,11 @@ function objective(){
 function hud(){const [t,d]=objective();$('objT').textContent=t;$('objD').textContent=d;$('obj').style.visibility=WAVE.on?'hidden':'';
  let p='';if(!paused){if(PL.aboard){const nd=Math.hypot(PS.x-DOCK.x,PS.z-DOCK.z)<35,np=Math.hypot(PS.x-PORT.x,PS.z-PORT.z)<40;
    p=FM?({walk:'낚시 자리로 이동 중…',aim:'<kbd>클릭</kbd> 던지기 · 물고기 그림자를 겨누세요 · <kbd>G</kbd> 그만하기',cast:'던지는 중…',wait:'기다리는 중… 찌가 가라앉으면 <kbd>클릭</kbd> · <kbd>G</kbd> 줄 감기',bite:'❗ 입질! <kbd>클릭</kbd> 낚아채기',fight:'<kbd>클릭 꾹</kbd> 감기 · 빨간 칸이면 놓기',catch:'잡았다!'}[FM.st]):canFish()&&!nd&&!np?'<kbd>G</kbd> 낚시 · <kbd>F</kbd> 바다로 뛰어들기':nd?'<kbd>F</kbd> 내리기 · <kbd>G</kbd> 낚시 · <kbd>R</kbd> 수리 · <kbd>B</kbd> 조선소 · <kbd>T</kbd> 교역소':np?'<kbd>T</kbd> 갈매기섬 교역소 · <kbd>F</kbd> 내리기':''}
-  else if(PL.near)p=promptFor(PL.near);else if(G.launched&&PS.state==='float'&&Math.hypot(PL.x-PS.x,PL.z-PS.z)<15)p='<kbd>F</kbd> 배에 오르기';else if(PL.swim)p='수영 중 · 해변이나 배 쪽으로 헤엄치세요'}
+  else if(PL.near&&promptFor(PL.near))p=promptFor(PL.near);else if(G.launched&&PS.state==='float'&&Math.hypot(PL.x-PS.x,PL.z-PS.z)<26)p='<kbd>F</kbd> 배에 오르기';else{if((SCALL.chk-=1/30)<=0){SCALL.chk=.4;SCALL.ok=G.launched&&PS.state==='float'&&!PS.sinking&&!WAVE.on&&!KR.on&&!RAID.e&&shoreNear()}if(SCALL.ok&&!(PS.rise>0))p=(PL.swim?'수영 중 · ':'')+'<kbd>F</kbd> 배 부르기'+(SCALL.t>0?` (${Math.ceil(SCALL.t)}초)`:'');else if(PL.swim)p='수영 중 · 해변이나 배 쪽으로 헤엄치세요'}}
  if(PL.near&&!PL.aboard&&G.launched&&PS.state==='float'&&Math.hypot(PL.x-PS.x,PL.z-PS.z)<15)p+=' · <kbd>F</kbd> 배에 오르기';
  if($('prompt').innerHTML!==p)$('prompt').innerHTML=p;
  $('prog').hidden=!(PL.gather>0&&!PL.aboard);$('prog').firstChild.style.width=(PL.gather*100)+'%';
- $('shipui').hidden=!PL.aboard;$('hpbox').hidden=PL.aboard;{const tb=$('tutSide'),show=!PL.aboard&&!window.__TUT&&!TUTS.on&&prog().l<=5;if(tb.hidden===show)tb.hidden=!show;if(show){const r=$('hpbox').getBoundingClientRect();if(r.height)tb.style.bottom=(innerHeight-r.top+12)+'px'}}$('cross').hidden=PL.aboard;{const cr=$('cross');cr.classList.toggle('aim',AIM.k>.5);cr.style.setProperty('--cs',(22+(AIM.bloom+(AIM.on&&PL.moving?.02:0))*420)+'px');const sh=!PL.aboard&&AIM.on||(hasGun()&&!PL.aboard&&(MAG.rl>0||MAG.n<MAG.max));$('ammo').hidden=!sh;if(sh){const it=curItem();$('ammoT').innerHTML=`<span style="color:${RAR[it?it.r:0].c}">${wname(it)}</span> `+(!it?'∞':MAG.rl>0?'재장전…':`${MAG.n} / ${MAG.max}`);$('ammoB').style.width=(!it?100:MAG.rl>0?(1-MAG.rl/(MAG.rt||1.4)):MAG.n/MAG.max)*100+'%'}}
+ $('shipui').hidden=!PL.aboard;$('hpbox').hidden=PL.aboard;mercHud();{const tb=$('tutSide'),show=!PL.aboard&&!window.__TUT&&!TUTS.on&&prog().l<=5;if(tb.hidden===show)tb.hidden=!show;if(show){const r=$('hpbox').getBoundingClientRect();if(r.height)tb.style.bottom=(innerHeight-r.top+12)+'px'}}$('cross').hidden=PL.aboard;{const cr=$('cross');cr.classList.toggle('aim',AIM.k>.5);cr.style.setProperty('--cs',(22+(AIM.bloom+(AIM.on&&PL.moving?.02:0))*420)+'px');const sh=!PL.aboard&&AIM.on||(hasGun()&&!PL.aboard&&(MAG.rl>0||MAG.n<MAG.max));$('ammo').hidden=!sh;if(sh){const it=curItem();$('ammoT').innerHTML=`<span style="color:${RAR[it?it.r:0].c}">${wname(it)}</span> `+(!it?'∞':MAG.rl>0?'재장전…':`${MAG.n} / ${MAG.max}`);$('ammoB').style.width=(!it?100:MAG.rl>0?(1-MAG.rl/(MAG.rt||1.4)):MAG.n/MAG.max)*100+'%'}}
  if(PL.aboard){$('hpT').textContent=`${Math.max(0,Math.round(PS.hp))} / ${shipMax()}`;$('hpB').style.width=clamp(PS.hp/shipMax(),0,1)*100+'%';
   $('sails').innerHTML=[0,1].map(i=>`<i class="${PS.sail>i?'on':''}"></i>`).join('');$('spdT').textContent=(PS.v*1.94).toFixed(1)+' 노트';$('cargoT').textContent=`특산품 ${G.cargo}/${cargoMax()}`;
   $('gL').style.width=clamp(1-PS.cool[0]/3.2,0,1)*100+'%';$('gR').style.width=clamp(1-PS.cool[1]/3.2,0,1)*100+'%';$('gB').style.width=(PS.boost??100)+'%';$('gB').style.background=PS.boosting?'#ffd24a':'';$('gDw').hidden=!G.turtle;if(G.turtle)$('gD').style.width=clamp(1-(PS.dcool||0)/2.2,0,1)*100+'%'}
@@ -4205,7 +4229,7 @@ function frame(now){R.info.autoReset=false;R.info.reset();let dt=Math.min((now-l
  if(!started||paused){if(PS.state==='float')floatShip(PS,dt);EN.forEach(e=>floatShip(e,dt))}
  updateSky();updateFx(paused?0:dt);camUpdate(dt);if(FM)fishCam(cam,dt);if(TUTCAM)TUTCAM(cam);if(window.__camOv)window.__camOv(cam);if(started)hud();const t1=performance.now();if(HD.on&&COMP)renderStyle(dt);else FX.render(scene,cam);const t2=performance.now();PERF.lu=t1-t0;PERF.lr=t2-t1;perfHud(now,t1-t0,t2-t1)}
 function loop(now){requestAnimationFrame(loop);frame(now)}
-window.__hit=(a,d)=>hitAnimal(a,d);window.__camY=()=>CAMY;window.__fitd=()=>FITD;window.__camCine=(p,d)=>camCine(p,d);window.__cine=()=>CINE;window.__W={PERF,SCN:()=>scene,RNDR:()=>R,CROWNS,ORBS,WAVE,DEB,PT,FORT,FC,FR,fp,fortBlock,plSolid,ISL,HOUSE_P,FARM_P,FIRE_P,STALL_P,DOCK,PIER,PS:()=>PS,NODES,FSPAWN,mfoes,siaAct,COWS,ranchG,feedCow,milkCow,cowEnter,ranchAct,SIA_P,RANCH,MILK_T,SIAf:()=>SIA,makeCow,cowSpot,terrainH,PIERf:()=>PIER,SLIP,WRIGHT_P,WRf:()=>WRIGHT,rampH,RAMP,MONC,monAI,raiseDead,CAMO,TUTS,TSTEP,tutGo,renderRes,deathFx,KX,DEB,rainStart,MAGI,SPELLS,castMagic,freezeA,giveStaff,STASH_P,stashAction,stashUsed,DRIFT,WRK,driftSpawn,mapPiece,wreckSpawn,endlessStart,ORBS,ECH,AUTO,orbDrop,campPlace,cookDish,grillStart,CAMPf:()=>CAMP,COOKf:()=>COOK,campHurt,suBoom,DRG,suStart,suGain,krBall,explode,krFirst,chgStart,chgEnd,KR,krStart,krEnd,krLeg,krWeak,spawnWave,RAID,raidStart,raidEnd,raidNear,perkOpen,perkPick,perkHit,rollBomb,WPK:()=>WPK,setTool,showGun,mailAdd,MAIL_P,PORTALS,usePortal,WAVE,waveStart,nextWave,CMB,ult,BARRELS,blowBarrel,ARENA,waveSpawn,melee};window.__B3=THREE.Box3;window.__th=terrainH;window.__AR=ARROWS;window.__aw=addWeapon;window.__eq=equip;window.__step=(n,dt)=>{for(let i=0;i<n;i++){last-=dt*1000;frame(last+dt*1000)}};
+window.__hit=(a,d)=>hitAnimal(a,d);window.__camY=()=>CAMY;window.__fitd=()=>FITD;window.__camCine=(p,d)=>camCine(p,d);window.__cine=()=>CINE;window.__W={PERF,SCALL,shipCall,shipCallSpot,MERCS,hireMerc,hurtMerc,reviveMerc,fireMerc,mercsInit,SCN:()=>scene,RNDR:()=>R,CROWNS,ORBS,WAVE,DEB,PT,FORT,FC,FR,fp,fortBlock,plSolid,ISL,HOUSE_P,FARM_P,FIRE_P,STALL_P,DOCK,PIER,PS:()=>PS,NODES,FSPAWN,mfoes,siaAct,COWS,ranchG,feedCow,milkCow,cowEnter,ranchAct,SIA_P,RANCH,MILK_T,SIAf:()=>SIA,makeCow,cowSpot,terrainH,PIERf:()=>PIER,SLIP,WRIGHT_P,WRf:()=>WRIGHT,rampH,RAMP,MONC,monAI,raiseDead,CAMO,TUTS,TSTEP,tutGo,renderRes,deathFx,KX,DEB,rainStart,MAGI,SPELLS,castMagic,freezeA,giveStaff,STASH_P,stashAction,stashUsed,DRIFT,WRK,driftSpawn,mapPiece,wreckSpawn,endlessStart,ORBS,ECH,AUTO,orbDrop,campPlace,cookDish,grillStart,CAMPf:()=>CAMP,COOKf:()=>COOK,campHurt,suBoom,DRG,suStart,suGain,krBall,explode,krFirst,chgStart,chgEnd,KR,krStart,krEnd,krLeg,krWeak,spawnWave,RAID,raidStart,raidEnd,raidNear,perkOpen,perkPick,perkHit,rollBomb,WPK:()=>WPK,setTool,showGun,mailAdd,MAIL_P,PORTALS,usePortal,WAVE,waveStart,nextWave,CMB,ult,BARRELS,blowBarrel,ARENA,waveSpawn,melee};window.__B3=THREE.Box3;window.__th=terrainH;window.__AR=ARROWS;window.__aw=addWeapon;window.__eq=equip;window.__step=(n,dt)=>{for(let i=0;i<n;i++){last-=dt*1000;frame(last+dt*1000)}};
 async function boot(d){
  if(window.__TUT)G.look={g:'m',s:2};else try{const s=(d&&d.G)||JSON.parse(localStorage.getItem(KEY)||'null');if(s)Object.assign(G,s,{res:{...G.res,...s.res},seeds:{...G.seeds,...s.seeds},up:{...G.up,...s.up}});if(s&&!s.gid)window.__legacySave=1}catch(e){}if(!G.gid){G.gid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);if(window.__legacySave&&!window.__TUT){G.gidLegacy=1;try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}}
  updateSky();
