@@ -1,7 +1,7 @@
 // 구글 로그인 + Firestore 클라우드 저장 (saves/{uid})
 import { firebaseConfig } from './firebase-config.js';
 const V = '10.14.1', CDN = `https://www.gstatic.com/firebasejs/${V}/`;
-const SITE = 'kimilsin85.github.io/windisle';
+const SITE = 'windisle-game.pages.dev';
 // 게임덕처럼 다른 사이트 안(iframe)에서 열렸는지: 팝업이 막혀 있어 연결 코드로 구글 계정에 잇는다
 const EMB = (() => { try { return window.self !== window.top || /[?&]gdembed=1/.test(location.search); } catch (e) { return true; } })();
 const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -54,7 +54,7 @@ export async function initCloud({ KEY, getG }) {
     try {
       if (!user) user = (await A.signInAnonymously(auth)).user;
       const code = newCode(); await F.setDoc(F.doc(db, 'links', code), { a: user.uid, at: F.serverTimestamp() });
-      if (closed) return; const end = Date.now() + 600000, url = `https://${SITE}/link.html#${code}`;
+      if (closed) return; const end = Date.now() + 600000, url = `https://${SITE}/link#${code}`;
       let qr = ''; try { const Q = (await import('./qr.js')).default(0, 'M'); Q.addData(url); Q.make(); qr = Q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); } catch (e) { console.warn(e); }
       w.firstElementChild.style.maxWidth = '520px';
       w.firstElementChild.innerHTML = `<div style="font-size:19px;font-weight:bold">☁ 구글 계정 연결</div>
