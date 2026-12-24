@@ -1,9 +1,45 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // 본인 저장 데이터만 읽고 쓸 수 있음
+    function signedIn() { return request.auth != null; }
+    function isGoogle() { return signedIn() && request.auth.token.firebase.sign_in_provider == 'google.com'; }
+    function isAnon() { return signedIn() && request.auth.token.firebase.sign_in_provider == 'anonymous'; }
+    function grantPath(id) { return /databases/$(database)/documents/grants/$(id); }
+    function linkPath(c) { return /databases/$(database)/documents/links/$(c); }
+    // 게임덕(익명 계정)에 구글 계정 기록을 쓰도록 허락받았는지
+    function granted(uid) { return signedIn() && exists(grantPath(request.auth.uid)) && get(grantPath(request.auth.uid)).data.g == uid; }
+    function fresh(t) { return t > request.time - duration.value(10, 'm'); }
+
+    // 본인 저장 데이터, 또는 본인이 연결을 허락한 게임덕 세션만 읽고 쓸 수 있음
     match /saves/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if signedIn() && (request.auth.uid == uid || granted(uid));
+    }
+
+    // 게임덕 연결 코드: 게임덕(익명)이 만들고, 10분 안에 구글 로그인한 사람이 한 번만 승인
+    match /links/{code} {
+      allow create: if isAnon() && code.size() == 8
+        && request.resource.data.keys().hasOnly(['a', 'at'])
+        && request.resource.data.a == request.auth.uid && request.resource.data.at == request.time;
+      allow get: if (isGoogle() && fresh(resource.data.at) && !('g' in resource.data))
+        || (signedIn() && resource.data.a == request.auth.uid);
+      allow update: if isGoogle() && fresh(resource.data.at) && !('g' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['g'])
+        && request.resource.data.g == request.auth.uid;
+      allow list, delete: if false;
+    }
+
+    // 연결 허락: 코드 승인과 같은 묶음에서만 만들 수 있음. 양쪽 모두 끊을 수 있음
+    match /grants/{aid} {
+      allow get: if signedIn() && (request.auth.uid == aid || resource.data.g == request.auth.uid);
+      allow create: if isGoogle()
+        && request.resource.data.keys().hasOnly(['g', 'code', 'name', 'at'])
+        && request.resource.data.g == request.auth.uid && request.resource.data.at == request.time
+        && get(linkPath(request.resource.data.code)).data.a == aid
+        && fresh(get(linkPath(request.resource.data.code)).data.at)
+        && !('g' in get(linkPath(request.resource.data.code)).data)
+        && getAfter(linkPath(request.resource.data.code)).data.g == request.auth.uid;
+      allow delete: if signedIn() && (request.auth.uid == aid || resource.data.g == request.auth.uid);
+      allow list, update: if false;
     }
   }
 }

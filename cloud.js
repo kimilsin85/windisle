@@ -1,41 +1,124 @@
 // 구글 로그인 + Firestore 클라우드 저장 (saves/{uid})
 import { firebaseConfig } from './firebase-config.js';
 const V = '10.14.1', CDN = `https://www.gstatic.com/firebasejs/${V}/`;
+const SITE = 'kimilsin85.github.io/windisle';
+// 게임덕처럼 다른 사이트 안(iframe)에서 열렸는지: 팝업이 막혀 있어 연결 코드로 구글 계정에 잇는다
+const EMB = (() => { try { return window.self !== window.top || /[?&]gdembed=1/.test(location.search); } catch (e) { return true; } })();
+const CODE_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode = () => { const a = new Uint32Array(8); crypto.getRandomValues(a); return Array.from(a, x => CODE_CH[x % CODE_CH.length]).join(''); };
+const fmtCode = c => c.slice(0, 4) + '-' + c.slice(4);
 
 export async function initCloud({ KEY, getG }) {
   if (!firebaseConfig) return;
   const [{ initializeApp }, A, F] = await Promise.all([
     import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js'), import(CDN + 'firebase-firestore.js')]);
   const app = initializeApp(firebaseConfig), auth = A.getAuth(app), db = F.getFirestore(app);
+  let saveUid = null, linkUnsub = null, warnOff = false;
   const btns = ['loginBtn', 'loginBtn2'].map(id => document.getElementById(id)).filter(Boolean);
   let user = null, timer = null, lastPush = 0, pending = false;
-  const label = t => btns.forEach(b => { b.hidden = false; b.textContent = t; });
+  const LOGIN_T = EMB ? '구글 계정 연결' : 'Google 로그인';
+  const label = t => { btns.forEach(b => { b.hidden = false; b.textContent = t; }); warn(t === LOGIN_T); };
+  function warn(on) {
+    let w = document.getElementById('saveWarn');
+    if (!w) { w = document.createElement('div'); w.id = 'saveWarn';
+      w.style.cssText = 'position:fixed;left:50%;top:136px;transform:translateX(-50%);z-index:6;max-width:min(560px,92vw);background:#3a1f10ee;color:#ffe9c8;border:2px solid #e8892c;border-radius:10px;padding:7px 34px 7px 12px;font:13px/1.45 sans-serif;box-shadow:0 2px 10px #0008';
+      w.innerHTML = `⚠ 지금 기록은 이 브라우저에만 저장됩니다. 인터넷 사용 기록을 지우거나 PC를 바꾸면 사라질 수 있어요. <a href="#" style="color:#ffd08a;font-weight:bold">${EMB ? '구글 계정 연결' : '구글 로그인'}</a>하면 안전하게 보관됩니다.<span title="닫기" style="position:absolute;right:9px;top:5px;cursor:pointer;opacity:.7;font-size:15px">✕</span>`;
+      w.querySelector('a').onclick = e => { e.preventDefault(); btns[0] && btns[0].click(); };
+      w.querySelector('span').onclick = () => { warnOff = true; w.hidden = true; };
+      document.body.appendChild(w);
+      setInterval(() => { const go = document.getElementById('go'); w.style.display = (window.__TUT || (go && go.offsetParent)) ? 'none' : ''; }, 1000); }
+    w.hidden = !on || warnOff;
+  }
   const toast = t => { const el = document.createElement('div'); el.textContent = t;
     el.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1d2b36ee;color:#fff;padding:8px 16px;border-radius:10px;z-index:9;font:14px sans-serif';
     document.body.appendChild(el); setTimeout(() => el.remove(), 2600); };
-  label('Google 로그인');
+  label(LOGIN_T);
   btns.forEach(b => b.onclick = async () => {
-    if (user) { if (confirm('로그아웃할까요? (진행 상황은 클라우드에 남아 있습니다)')) { await push(true); await A.signOut(auth); } return; }
+    if (EMB) {
+      if (saveUid) { if (confirm('구글 계정 연결을 끊을까요? (기록은 구글 계정에 남아 있습니다)')) { await push(true); try { await F.deleteDoc(F.doc(db, 'grants', user.uid)); } catch (e) { console.warn(e); } saveUid = null; label(LOGIN_T); } return; }
+      return pairStart();
+    }
+    if (user && !user.isAnonymous) return siteMenu();
     try { await A.signInWithPopup(auth, new A.GoogleAuthProvider()); } catch (e) { toast('로그인 실패: ' + (e.code || e.message)); }
   });
+  const modal = html => { const w = document.createElement('div');
+    w.style.cssText = 'position:fixed;inset:0;background:#000b;z-index:99;display:flex;align-items:center;justify-content:center;font:14px sans-serif;color:#f2e8cf';
+    w.innerHTML = `<div style="background:#13202a;border:3px solid #c9a15a;border-radius:14px;padding:20px 22px;max-width:460px;width:92%;text-align:center">${html}</div>`;
+    document.body.appendChild(w); return w; };
+  const btnCss = 'margin-top:12px;padding:9px 18px;font-size:15px;font-weight:bold;border:0;border-radius:8px;cursor:pointer;background:#e8692c;color:#1d1206';
+  // 게임덕 쪽: 연결 코드를 만들어 보여 주고, 출시 사이트에서 입력되기를 기다린다
+  async function pairStart() {
+    const w = modal(`<div style="font-size:19px;font-weight:bold">☁ 구글 계정 연결</div><p style="opacity:.8;margin:8px 0">준비 중…</p><button data-x style="${btnCss};background:#ffffff22;color:#f2e8cf">닫기</button>`);
+    let closed = false, tick = null; const close = () => { closed = true; clearInterval(tick); w.remove(); };
+    w.querySelector('[data-x]').onclick = close;
+    try {
+      if (!user) user = (await A.signInAnonymously(auth)).user;
+      const code = newCode(); await F.setDoc(F.doc(db, 'links', code), { a: user.uid, at: F.serverTimestamp() });
+      if (closed) return; const end = Date.now() + 600000;
+      w.firstElementChild.innerHTML = `<div style="font-size:19px;font-weight:bold">☁ 구글 계정 연결</div>
+        <p style="opacity:.85;margin:10px 0 4px;line-height:1.6">① 새 탭이나 휴대폰에서 <b style="color:#ffd08a">${SITE}</b> 를 엽니다<br>② 오른쪽 위 <b>Google 로그인</b>으로 로그인합니다<br>③ 다시 그 버튼을 눌러 <b>게임덕 연결 코드</b>에 아래 코드를 넣습니다</p>
+        <div style="font:bold 34px monospace;letter-spacing:4px;color:#f3c64b;margin:12px 0 2px;user-select:all">${fmtCode(code)}</div>
+        <div data-t style="opacity:.65;font-size:12px">10:00 안에 입력해 주세요 · 한 번만 쓸 수 있어요</div>
+        <button data-x style="${btnCss};background:#ffffff22;color:#f2e8cf">닫기</button>`;
+      w.querySelector('[data-x]').onclick = close;
+      tick = setInterval(() => { const s = Math.max(0, Math.round((end - Date.now()) / 1000)), el = w.querySelector('[data-t]');
+        if (el) el.textContent = s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} 안에 입력해 주세요 · 한 번만 쓸 수 있어요` : '코드가 만료됐어요. 닫고 다시 눌러 주세요'; }, 1000);
+      watchGrant(() => { if (!closed) { close(); toast('구글 계정과 연결됐어요!'); } });
+    } catch (e) { console.warn(e); if (!closed) w.querySelector('p').textContent = '연결 준비에 실패했어요: ' + (e.code || e.message); }
+  }
+  function watchGrant(done) {
+    if (linkUnsub) linkUnsub();
+    linkUnsub = F.onSnapshot(F.doc(db, 'grants', user.uid), s => { const g = s.exists() && s.data().g;
+      if (g && g !== saveUid) { saveUid = g; done && done(); loadFor(user, g, s.data().name); } }, e => console.warn(e));
+  }
+  // 출시 사이트 쪽: 로그인한 구글 계정으로 게임덕 연결 코드를 승인한다
+  function siteMenu() {
+    const w = modal(`<div style="font-size:19px;font-weight:bold">☁ ${user.displayName || '구글 계정'}</div>
+      <p style="opacity:.8;margin:8px 0 12px">게임덕에서 이어 하려면 게임덕 화면에 보이는 연결 코드를 넣으세요.</p>
+      <input data-c maxlength="9" placeholder="ABCD-1234" style="font:bold 24px monospace;letter-spacing:3px;text-align:center;width:220px;padding:8px;border-radius:8px;border:2px solid #c9a15a;background:#0c151c;color:#f3c64b;text-transform:uppercase">
+      <div><button data-ok style="${btnCss}">게임덕 연결</button></div><p data-m style="min-height:18px;margin:8px 0 0;font-size:13px"></p>
+      <div style="display:flex;gap:8px;justify-content:center"><button data-out style="${btnCss};background:#ffffff22;color:#f2e8cf;font-size:13px">로그아웃</button><button data-x style="${btnCss};background:#ffffff22;color:#f2e8cf;font-size:13px">닫기</button></div>`);
+    const m = t => w.querySelector('[data-m]').textContent = t;
+    w.querySelector('[data-x]').onclick = () => w.remove();
+    w.querySelector('[data-out]').onclick = async () => { w.remove(); if (confirm('로그아웃할까요? (진행 상황은 클라우드에 남아 있습니다)')) { await push(true); await A.signOut(auth); } };
+    w.querySelector('[data-ok]').onclick = async () => {
+      const code = w.querySelector('[data-c]').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (code.length !== 8) return m('코드 8자리를 넣어 주세요');
+      m('확인 중…');
+      try {
+        const ref = F.doc(db, 'links', code), s = await F.getDoc(ref);
+        if (!s.exists()) return m('코드를 찾을 수 없거나 만료됐어요. 게임덕에서 새 코드를 받아 주세요');
+        await push(true);
+        const b = F.writeBatch(db); b.update(ref, { g: user.uid });
+        b.set(F.doc(db, 'grants', s.data().a), { g: user.uid, code, name: user.displayName || '', at: F.serverTimestamp() }); await b.commit();
+        m('✔ 연결됐어요! 게임덕 화면으로 돌아가세요'); setTimeout(() => w.remove(), 2500);
+      } catch (e) { console.warn(e); m('연결하지 못했어요: 코드가 만료됐거나 이미 쓰인 코드예요'); }
+    };
+  }
   async function push(now) {
-    if (!user || pending || window.__TUT) return;
+    if (!user || !saveUid || pending || window.__TUT) return;
     const run = async () => { timer = null; lastPush = Date.now();
-      try { await F.setDoc(F.doc(db, 'saves', user.uid), { data: JSON.stringify(getG()), savedAt: getG().savedAt || Date.now(), updatedAt: F.serverTimestamp() }, { merge: true }); label('☁ ' + (user.displayName || '저장됨')); }
+      try { await F.setDoc(F.doc(db, 'saves', saveUid), { data: JSON.stringify(getG()), savedAt: getG().savedAt || Date.now(), updatedAt: F.serverTimestamp() }, { merge: true }); label('☁ ' + (user.displayName || saveName || '저장됨')); }
       catch (e) { console.warn(e); label('☁ 저장 실패'); } };
     if (now) return run();
     if (!timer) timer = setTimeout(run, Math.max(0, 15000 - (Date.now() - lastPush)));
   }
   window.__cloudPush = () => push(false);
   addEventListener('pagehide', () => push(true));
+  let saveName = '';
   A.onAuthStateChanged(auth, async u => {
-    user = u;
+    user = u; saveUid = null; if (linkUnsub) { linkUnsub(); linkUnsub = null; }
     while (window.__TUT) await new Promise(r => setTimeout(r, 1000));   // 체험 중에는 기록을 건드리지 않음
-    if (!u) { label('Google 로그인'); return; }
-    label('☁ 불러오는 중…');
+    if (!u) { label(LOGIN_T); return; }
+    if (u.isAnonymous) { if (EMB) watchGrant(); else { await A.signOut(auth); } return; }  // 익명 계정은 연결된 구글 기록이 있을 때만 쓴다
+    if (EMB) { label(LOGIN_T); return; }
+    saveUid = u.uid; loadFor(u, u.uid, u.displayName);
+  });
+  async function loadFor(u, sid, nm) {
+    saveName = nm || ''; label('☁ 불러오는 중…');
     try {
       pending = true;
-      const snap = await F.getDoc(F.doc(db, 'saves', u.uid));
+      const snap = await F.getDoc(F.doc(db, 'saves', sid));
       const G = getG(), local = G.savedAt || 0, hasLocal = !!localStorage.getItem(KEY);
       let C = null; if (snap.exists()) { try { C = JSON.parse(snap.data().data); } catch (e) { C = null; } }
       const cAt = snap.exists() ? (snap.data().savedAt || 0) : 0;
@@ -47,23 +130,23 @@ export async function initCloud({ KEY, getG }) {
       const same = (C.gid && C.gid === G.gid) || cAt === local || (!C.gid && (window.__legacySave || G.gidLegacy || (Math.abs(cAt - local) < 1800000 && ((G.lv && G.lv.l) || 1) >= ((C.lv && C.lv.l) || 1) && (G.house || 0) >= (C.house || 0)))) || (hasLocal && strip(C) === strip(JSON.parse(localStorage.getItem(KEY))));
       if (!hasLocal || (same && cAt > local)) { if (pull()) return; pending = false; }   // 같은 기록이고 클라우드가 더 최신 → 받기
       else if (same) { pending = false;
-        if (!(C.gid && C.gid === G.gid)) { try { await F.setDoc(F.doc(db, 'saves', u.uid), { prev: snap.data().data, prevAt: cAt }, { merge: true }); } catch (e) { console.warn(e); } }
+        if (!(C.gid && C.gid === G.gid)) { try { await F.setDoc(F.doc(db, 'saves', sid), { prev: snap.data().data, prevAt: cAt }, { merge: true }); } catch (e) { console.warn(e); } }
         await push(true); }                            // 같은 기록이고 이 PC가 더 최신 → 올리기
       else {                                                                            // 서로 다른 기록 → 물어보기
         const pick = await askPick(G, C, local, cAt);
         if (pick === 'cloud') { localStorage.setItem('windisle-backup-local', JSON.stringify({ at: Date.now(), data: JSON.stringify(G) }));
           sessionStorage.removeItem('windisle-pulled'); if (pull()) return; }
         else { pending = false;
-          try { await F.setDoc(F.doc(db, 'saves', u.uid), { prev: snap.data().data, prevAt: cAt }, { merge: true }); } catch (e) { console.warn(e); }
+          try { await F.setDoc(F.doc(db, 'saves', sid), { prev: snap.data().data, prevAt: cAt }, { merge: true }); } catch (e) { console.warn(e); }
           localStorage.setItem('windisle-backup-cloud', JSON.stringify({ at: Date.now(), data: snap.data().data }));
           await push(true); }
       }
       }
       pending = false;
       sessionStorage.removeItem('windisle-pulled');
-      label('☁ ' + (u.displayName || '로그인됨')); toast('클라우드 저장이 켜졌습니다');
+      label('☁ ' + (u.displayName || saveName || '로그인됨')); toast('클라우드 저장이 켜졌습니다');
     } catch (e) { console.warn(e); pending = false; label('☁ 연결 실패'); }
-  });
+  }
 }
 
 function summary(G, at) {
