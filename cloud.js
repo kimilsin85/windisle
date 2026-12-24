@@ -54,15 +54,33 @@ export async function initCloud({ KEY, getG }) {
     try {
       if (!user) user = (await A.signInAnonymously(auth)).user;
       const code = newCode(); await F.setDoc(F.doc(db, 'links', code), { a: user.uid, at: F.serverTimestamp() });
-      if (closed) return; const end = Date.now() + 600000;
+      if (closed) return; const end = Date.now() + 600000, url = `https://${SITE}/link.html#${code}`;
+      let qr = ''; try { const Q = (await import('./qr.js')).default(0, 'M'); Q.addData(url); Q.make(); qr = Q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); } catch (e) { console.warn(e); }
+      w.firstElementChild.style.maxWidth = '520px';
       w.firstElementChild.innerHTML = `<div style="font-size:19px;font-weight:bold">☁ 구글 계정 연결</div>
-        <p style="opacity:.85;margin:10px 0 4px;line-height:1.6">① 새 탭이나 휴대폰에서 <b style="color:#ffd08a">${SITE}</b> 를 엽니다<br>② 오른쪽 위 <b>Google 로그인</b>으로 로그인합니다<br>③ 다시 그 버튼을 눌러 <b>게임덕 연결 코드</b>에 아래 코드를 넣습니다</p>
-        <div style="font:bold 34px monospace;letter-spacing:4px;color:#f3c64b;margin:12px 0 2px;user-select:all">${fmtCode(code)}</div>
-        <div data-t style="opacity:.65;font-size:12px">10:00 안에 입력해 주세요 · 한 번만 쓸 수 있어요</div>
+        <p style="opacity:.8;margin:6px 0 12px">구글로 로그인하면 기록이 계정에 저장되어, 다른 PC나 브라우저에서도 이어 할 수 있어요.</p>
+        <div style="display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:left">
+          ${qr ? `<div style="width:150px;height:150px;background:#fff;border-radius:10px;padding:4px;flex:none">${qr.replace('<svg ', '<svg style="width:100%;height:100%" ')}</div>` : ''}
+          <div style="flex:1;min-width:220px;line-height:1.6">
+            <div><b style="color:#ffd08a">📱 휴대폰</b> · QR을 찍고 구글로 로그인 → <b>연결하기</b></div>
+            <div style="margin-top:8px"><b style="color:#ffd08a">💻 이 PC</b> · 주소를 복사해 새 탭에 붙여 넣기</div>
+            <div style="display:flex;gap:6px;margin-top:6px"><input data-u readonly value="${url}" style="flex:1;min-width:0;padding:7px;border-radius:7px;border:1px solid #c9a15a;background:#0c151c;color:#f2e8cf;font-size:12px"><button data-cp style="${btnCss};margin:0;padding:7px 12px;font-size:13px">주소 복사</button></div>
+            <div data-cm style="font-size:12px;min-height:16px;margin-top:3px;color:#9fe8a0"></div>
+          </div></div>
+        <div data-t style="opacity:.6;font-size:12px;margin-top:8px">10:00 안에 연결해 주세요 · 한 번만 쓸 수 있어요 · 연결되면 이 창은 저절로 닫혀요</div>
+        <div style="opacity:.5;font-size:11px;margin-top:2px">직접 입력: ${SITE} 에서 로그인 후 코드 <b style="letter-spacing:1px">${fmtCode(code)}</b></div>
         <button data-x style="${btnCss};background:#ffffff22;color:#f2e8cf">닫기</button>`;
       w.querySelector('[data-x]').onclick = close;
+      const inp = w.querySelector('[data-u]'), cm = w.querySelector('[data-cm]');
+      inp.onclick = () => inp.select();
+      w.querySelector('[data-cp]').onclick = async () => {
+        let ok = false; try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { }
+        if (!ok) { try { inp.focus(); inp.select(); ok = document.execCommand('copy'); } catch (e) { } }
+        inp.select(); cm.style.color = ok ? '#9fe8a0' : '#ffd08a';
+        cm.textContent = ok ? '✔ 복사했어요. 새 탭을 열고 주소창에 붙여 넣으세요 (Ctrl+V)' : '주소가 선택됐어요. Ctrl+C로 복사한 뒤 새 탭에 붙여 넣으세요';
+      };
       tick = setInterval(() => { const s = Math.max(0, Math.round((end - Date.now()) / 1000)), el = w.querySelector('[data-t]');
-        if (el) el.textContent = s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} 안에 입력해 주세요 · 한 번만 쓸 수 있어요` : '코드가 만료됐어요. 닫고 다시 눌러 주세요'; }, 1000);
+        if (el) el.textContent = s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} 안에 연결해 주세요 · 한 번만 쓸 수 있어요 · 연결되면 이 창은 저절로 닫혀요` : '주소가 만료됐어요. 닫고 다시 눌러 주세요'; }, 1000);
       watchGrant(() => { if (!closed) { close(); toast('구글 계정과 연결됐어요!'); } });
     } catch (e) { console.warn(e); if (!closed) w.querySelector('p').textContent = '연결 준비에 실패했어요: ' + (e.code || e.message); }
   }
