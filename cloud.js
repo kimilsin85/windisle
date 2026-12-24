@@ -17,7 +17,22 @@ export async function initCloud({ KEY, getG }) {
   const btns = ['loginBtn', 'loginBtn2'].map(id => document.getElementById(id)).filter(Boolean);
   let user = null, timer = null, lastPush = 0, pending = false;
   const LOGIN_T = EMB ? '구글 계정 연결' : 'Google 로그인';
-  const label = t => { btns.forEach(b => { b.hidden = false; b.textContent = t; }); warn(t === LOGIN_T); };
+  // 로그인/연결 전: 누르는 버튼. 연결 후: 누를 수 없는 상태 글자 + 작은 '연결 끊기/로그아웃' 글자
+  let onName = null;
+  const label = t => { const on = /^☁ .+ 계정에 저장 중$/.test(t); onName = on ? t : null;
+    btns.forEach(b => { b.hidden = false; b.textContent = t; b.classList.toggle('cloudOn', on); b.disabled = on || /불러오는 중/.test(t);
+      let x = b.nextElementSibling && b.nextElementSibling.classList.contains('cloudX') ? b.nextElementSibling : null;
+      if (!x) { x = document.createElement('div'); x.className = 'cloudX'; b.after(x); }
+      x.hidden = !on; x.innerHTML = on ? (EMB ? '<a href="#" data-unlink>연결 끊기</a>' : '<a href="#" data-code>게임덕 연결 코드 입력</a> · <a href="#" data-out>로그아웃</a>') : '';
+      x.querySelectorAll('a').forEach(a => a.onclick = e => { e.preventDefault(); a.blur(); if (a.dataset.unlink !== undefined) unlink(); else if (a.dataset.code !== undefined) siteMenu(); else logout(); }); });
+    warn(t === LOGIN_T); syncMsg(); };
+  const syncMsg = () => { const m = document.getElementById('loadmsg'); if (!m) return;
+    if (onName && /브라우저|자동 저장/.test(m.textContent) && !/구글 계정/.test(m.textContent)) m.textContent = 'PC 키보드·마우스 전용 · 진행 상황은 구글 계정에 자동 저장';
+    else if (!onName && /구글 계정에 자동 저장/.test(m.textContent)) m.textContent = 'PC 키보드·마우스 전용 · 진행 상황은 이 브라우저에 자동 저장'; };
+  setInterval(syncMsg, 1000);
+  { const st = document.createElement('style'); st.textContent = '.cloudOn{background:transparent!important;border:0!important;box-shadow:none!important;color:#bfe8c0!important;cursor:default!important;font-weight:600;opacity:1!important}.cloudX{font:12px sans-serif;text-align:center;margin-top:3px;opacity:.75}.cloudX[hidden]{display:none}.cloudX a{color:#f2e8cf}#loginBtn+.cloudX{position:fixed;right:12px;top:160px;text-align:right;text-shadow:0 1px 2px #000}'; document.head.appendChild(st); }
+  async function unlink() { if (!confirm('구글 계정 연결을 끊을까요? (기록은 구글 계정에 남아 있습니다)')) return; await push(true); try { await F.deleteDoc(F.doc(db, 'grants', user.uid)); } catch (e) { console.warn(e); } saveUid = null; label(LOGIN_T); }
+  async function logout() { if (!confirm('로그아웃할까요? (진행 상황은 클라우드에 남아 있습니다)')) return; await push(true); await A.signOut(auth); }
   function warn(on) {
     let w = document.getElementById('saveWarn');
     if (!w) { w = document.createElement('div'); w.id = 'saveWarn';
@@ -35,10 +50,10 @@ export async function initCloud({ KEY, getG }) {
   label(LOGIN_T);
   btns.forEach(b => b.onclick = async () => {
     if (EMB) {
-      if (saveUid) { if (confirm('구글 계정 연결을 끊을까요? (기록은 구글 계정에 남아 있습니다)')) { await push(true); try { await F.deleteDoc(F.doc(db, 'grants', user.uid)); } catch (e) { console.warn(e); } saveUid = null; label(LOGIN_T); } return; }
+      if (saveUid) return;
       return pairStart();
     }
-    if (user && !user.isAnonymous) return siteMenu();
+    if (user && !user.isAnonymous) return;
     try { await A.signInWithPopup(auth, new A.GoogleAuthProvider()); } catch (e) { toast('로그인 실패: ' + (e.code || e.message)); }
   });
   const modal = html => { const w = document.createElement('div');
@@ -116,7 +131,7 @@ export async function initCloud({ KEY, getG }) {
   async function push(now) {
     if (!user || !saveUid || pending || window.__TUT) return;
     const run = async () => { timer = null; lastPush = Date.now();
-      try { await F.setDoc(F.doc(db, 'saves', saveUid), { data: JSON.stringify(getG()), savedAt: getG().savedAt || Date.now(), updatedAt: F.serverTimestamp() }, { merge: true }); label('☁ ' + (user.displayName || saveName || '저장됨')); }
+      try { await F.setDoc(F.doc(db, 'saves', saveUid), { data: JSON.stringify(getG()), savedAt: getG().savedAt || Date.now(), updatedAt: F.serverTimestamp() }, { merge: true }); label(okLabel()); }
       catch (e) { console.warn(e); label('☁ 저장 실패'); } };
     if (now) return run();
     if (!timer) timer = setTimeout(run, Math.max(0, 15000 - (Date.now() - lastPush)));
@@ -124,6 +139,7 @@ export async function initCloud({ KEY, getG }) {
   window.__cloudPush = () => push(false);
   addEventListener('pagehide', () => push(true));
   let saveName = '';
+  const okLabel = () => '☁ ' + ((user && user.displayName) || saveName || '구글') + ' 계정에 저장 중';
   A.onAuthStateChanged(auth, async u => {
     user = u; saveUid = null; if (linkUnsub) { linkUnsub(); linkUnsub = null; }
     while (window.__TUT) await new Promise(r => setTimeout(r, 1000));   // 체험 중에는 기록을 건드리지 않음
@@ -162,7 +178,7 @@ export async function initCloud({ KEY, getG }) {
       }
       pending = false;
       sessionStorage.removeItem('windisle-pulled');
-      label('☁ ' + (u.displayName || saveName || '로그인됨')); toast('클라우드 저장이 켜졌습니다');
+      label(okLabel()); toast('구글 계정에 저장이 켜졌습니다');
     } catch (e) { console.warn(e); pending = false; label('☁ 연결 실패'); }
   }
 }
