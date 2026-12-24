@@ -173,7 +173,7 @@ body.hd2d #buffs span{border-radius:2px;border:2px solid #c9a15a}
     <div id="loadbar"><i></i></div>
     <div id="loadmsg">3D 모델 불러오는 중 · PC 키보드·마우스 전용 · 자동 저장</div>
   </div>
-  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · <b id="ver">버전 2026.12.24-1450</b></div>
+  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · <b id="ver">버전 2026.12.24-1453</b></div>
 </div>
 
 <div id="res" class="hud" hidden></div>
@@ -958,7 +958,7 @@ function fortBarrels(){clearBarrels('fort');[[33,.18],[31,-.35],[36,.6],[29,-.7]
 function blowBarrel(b){if(!b.alive)return;b.alive=false;scene.remove(b.g);for(let i=0;i<6;i++)puff(V(b.x,b.y+.6,b.z),{c:0x6b4a2a,s:.3,v:V(rv(10),4+Math.random()*8,rv(10)),life:1});explode(V(b.x,b.y+.7,b.z),5.5,7,{pl:30})}
 const WAVE={on:false,n:0,q:[],qt:0,brk:0,hudT:0,df:0};
 const WDF=[{n:'쉬움',cnt:.55,hp:.6,dm:.5,sp:2,heal:1,gap:1.25},{n:'보통',cnt:1,hp:1,dm:1,sp:0,heal:.4,gap:1},{n:'어려움',cnt:1.3,hp:1.3,dm:1.3,sp:-1,heal:0,gap:.8}];const wdf=()=>WDF[WAVE.df||0];
-function waveComp(n){const q=[],D=wdf(),sp=D.sp;const add=(t,k)=>{k=Math.max(t==='pirate'?1:0,Math.round(k*D.cnt));for(let i=0;i<k;i++)q.push(t)};add('pirate',2+n);add('gunner',Math.floor(n/2));if(n>=2+sp)add('shield',1+Math.floor((n-sp)/3));if(n>=3+sp)add('bomber',1+Math.floor((n-sp)/3));if(n>=4+sp)add('sniper',1+Math.floor((n-sp)/5));if(n>=6+sp)add('brute',n>=9+sp?2:1);if(n>=7)add('bat',n===7?4:3);if(n>=8)add('shaman',n>=9?2:1);if(n===9)add('maw',1);
+function waveComp(n){const q=[],D=wdf(),sp=D.sp;const add=(t,k)=>{k=Math.max(t==='pirate'?1:0,Math.round(k*D.cnt));for(let i=0;i<k;i++)q.push(t)};add('pirate',2+n);add('gunner',Math.floor(n/2));if(n>=2+sp)add('shield',1+Math.floor((n-sp)/3));if(n>=3+sp)add('bomber',1+Math.floor((n-sp)/3));if(n>=4+sp)add('sniper',1+Math.floor((n-sp)/5));if(n>=6+sp)add('brute',n>=9+sp?2:1);if(n>=7)add('pirate',n===7?3:2);if(n>=8)add('shaman',n>=9?2:1);if(n===9)add('maw',1);
  for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]]}if(n===5)q.unshift('captain');if(WAVE.df)q.unshift('brute');if(n===10)q.unshift('boss');return q}
 function waveStart(df=0){if(WAVE.on)return;if(KR.on){toast('크라켄 전투 중에는 시작할 수 없어요');return}if(PL.aboard){toast('배에서 내려야 시작할 수 있어요');return}WAVE.df=df;if(!arms().inv.some(i=>i.t!=='bow')){addWeapon('pistol',0,true,true);toast('생존전용 권총을 받았습니다 (X로 무기 교체)')}WPK={};PL.hp=maxHP();WAVE.on=true;WAVE.n=0;WAVE.seen={};renderPerkHud();arenaBarrels();$('wv').hidden=false;sfx('round-start',null,{v:.6});nextWave()}
 function nextWave(){WAVE.n++;WAVE.q=waveComp(WAVE.n);WAVE.qt=1.2;WAVE.brk=0;const boss=WAVE.n%5===0;bigText(boss?`☠ 웨이브 ${WAVE.n} · 보스!`:`웨이브 ${WAVE.n}`,boss?'#ff5a3d':'#ffe7b0');if(boss)sfx('boss-intro',null,{v:.7});else if(WAVE.n>1)sfx('round-start',null,{v:.45});
@@ -1057,7 +1057,7 @@ function autoWeapons(dt){const bl=pk('blade'),tu=pk('turret'),bo=pk('bolt');
    const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:0xe0f4ff}));l.material.userData=NOOUT;l.frustumCulled=false;scene.add(l);setTimeout(()=>scene.remove(l),120);MFL.position.copy(bt).add(V(0,2,0));MFL.intensity=80;MFL.distance=18;
    const dm=2.6*atkMul();hitAnimal(e,dm);flashChar(e.c,0xe0f4ff);sparkle(bt.clone().add(V(0,1,0)),0xe0f4ff,12);dmgNum(bt.clone().add(V(0,2.4,0)),fmt(dm),'#e0f4ff',true);nz(.5,3000,.25,'highpass');sweep(120,40,.6,.35,'sawtooth');if(e.dead)hitMark('kill',false)}}}}
 function autoClear(){AUTO.blades.forEach(m=>scene.remove(m));AUTO.blades=[];if(AUTO.drone){scene.remove(AUTO.drone);AUTO.drone=null}}
-function endlessPick(){const m=WAVE.el/60,c=[['pirate',6]];if(m>1)c.push(['gunner',3]);if(m>2)c.push(['shield',1.5]);if(m>3)c.push(['bomber',1.5]);if(m>4)c.push(['sniper',1]);if(m>5)c.push(['brute',.8]);if(m>2.5)c.push(['bat',1.2]);if(m>4)c.push(['shaman',.5]);if(m>6&&!ANIMALS.some(a=>a.type==='maw'&&!a.dead))c.push(['maw',.12]);const s=c.reduce((a,b)=>a+b[1],0);let r=Math.random()*s;for(const[t,w]of c){r-=w;if(r<0)return t}return 'pirate'}
+function endlessPick(){const m=WAVE.el/60,c=[['pirate',6]];if(m>1)c.push(['gunner',3]);if(m>2)c.push(['shield',1.5]);if(m>3)c.push(['bomber',1.5]);if(m>4)c.push(['sniper',1]);if(m>5)c.push(['brute',.8]);if(m>4)c.push(['shaman',.5]);if(m>6&&!ANIMALS.some(a=>a.type==='maw'&&!a.dead))c.push(['maw',.12]);const s=c.reduce((a,b)=>a+b[1],0);let r=Math.random()*s;for(const[t,w]of c){r-=w;if(r<0)return t}return 'pirate'}
 function updateEndless(dt){WAVE.el+=dt;WAVE.n=1+Math.floor(WAVE.el/50);const alive=ANIMALS.filter(a=>a.wave&&!a.dead).length;
  WAVE.qt-=dt;if(WAVE.qt<=0){WAVE.qt=WAVE.fin?.22:Math.max(.3,1.5-WAVE.el/420);if(alive<40){const n=WAVE.el>240?2:1;for(let i=0;i<n;i++)waveSpawn(endlessPick())}}
  if(!WAVE.boss&&WAVE.el>=600){WAVE.boss=1;const b=waveSpawn('boss');WAVE.bossA=b;bigText('☠ 10분! 선장 보스 등장','#ff5a3d');shake=.5;sfx('boss-intro',null,{v:.8});sweep(90,30,1.5,.3,'sawtooth')}
@@ -3045,7 +3045,7 @@ function monDie(a){const m=a.c.mon,p=a.type==='maw'?m.weak.p.clone():V(a.x,aBase
  if(a.type==='bat')toast(`박쥐 처치 · 금화 +${L.gold}`)}
 function monUpdate(a,dt){if(a.dead){a.dt=(a.dt||0)+dt;if(a.type==='maw'&&a.c.mon){a.rise=Math.max(0,(a.rise||0)-dt*.8);a.c.mon.g.visible=a.rise>.03;if(a.rise>.03){a.c.mon.rise(a.rise);a.c.mon.update(T,dt)}}if(a.dt>1.4){if(a.c.mon.er)scene.remove(a.c.mon.er);scene.remove(a.c.o,a.bar,a.mk);ANIMALS.splice(ANIMALS.indexOf(a),1)}return true}return false}
 // 밤 박쥐 떼 (바람섬)
-let NBAT=60;function nightBats(dt){if(TUTS.on||WAVE.on||!started||PL.aboard||PL.dead)return;if(!isNight()){NBAT=Math.max(NBAT,30);return}NBAT-=dt;if(NBAT>0)return;NBAT=150+Math.random()*90;if(Math.hypot(PL.x,PL.z)>ISL[0].r||ANIMALS.some(a=>a.type==='bat'&&!a.dead))return;
+let NBAT=60;function nightBats(dt){if(true||TUTS.on||WAVE.on||!started||PL.aboard||PL.dead)return;if(!isNight()){NBAT=Math.max(NBAT,30);return}NBAT-=dt;if(NBAT>0)return;NBAT=150+Math.random()*90;if(Math.hypot(PL.x,PL.z)>ISL[0].r||ANIMALS.some(a=>a.type==='bat'&&!a.dead))return;
  const ang=Math.random()*TAU;for(let i=0;i<4;i++){const b=spawnAnimal('bat',0);b.x=PL.x+Math.sin(ang)*28+rv(3);b.z=PL.z+Math.cos(ang)*28+rv(3);b.alt=9;b.sd=i%2?1:-1;b.pt=3+i*.8;b.night=1}sfx('owl-hoot',null,{v:.5,rate:.7});toast('🦇 유령불 박쥐 떼가 날아옵니다! 산탄총·화염 마법이 잘 통해요')}
 // ---- 카메라 움직임 (착지 추적·자동 물러나기·장면 비추기·배 앞쪽 보기) ----
 const CAMO=Object.assign({land:1,fit:1,cine:1,fwd:1},(()=>{try{return JSON.parse(localStorage.getItem('windisle-cam')||'{}')}catch(e){return{}}})());
