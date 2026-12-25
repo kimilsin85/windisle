@@ -181,7 +181,7 @@ body.hd2d #buffs span{border-radius:2px;border:2px solid #c9a15a}
     <div id="loadbar"><i></i></div>
     <div id="loadmsg">3D 모델 불러오는 중 · PC 키보드·마우스 전용 · 자동 저장</div>
   </div>
-  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · <b id="ver">버전 2026.12.25-0034</b></div>
+  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · <b id="ver">버전 2026.12.25-1103</b></div>
 </div>
 
 <div id="res" class="hud" hidden></div>
@@ -230,7 +230,6 @@ body.hd2d #buffs span{border-radius:2px;border:2px solid #c9a15a}
 <tr><td><kbd>Q</kbd></td><td>근접 공격 (주먹 3연타, 커틀러스가 있으면 칼 3연베기, 마지막 타격은 밀쳐내기)</td></tr>
 <tr><td><kbd>L</kbd> · <kbd>1</kbd>~<kbd>4</kbd> · <kbd>N</kbd></td><td>마법사 지팡이: 화염/빙결 전환 · 마법 선택 (레벨 5·10·15에 상위 마법) · 게이지가 차면 궁극기 운석우</td></tr><tr><td><kbd>I</kbd> · <kbd>X</kbd></td><td>무기 가방(장착·분해·부품 개조) · 무기 바꾸기</td></tr>
 <tr><td><kbd>Shift</kbd> 두 번 · <kbd>V</kbd></td><td>구르기 (1초 무적)</td></tr>
-<tr><td>마우스 휠</td><td>끝까지 당기면 1인칭, 밀면 3인칭 (배·근접·구르기 땐 잠깐 3인칭)</td></tr>
 <tr><td>공중에서 <kbd>Space</kbd> 꾹</td><td>마왕 날개로 날기 (떼면 활강) · 하늘 마왕성 보스를 이기면 얻어요</td></tr>
 <tr><td><kbd>N</kbd></td><td>필살기 광폭화 (연속 처치로 게이지가 차면 10초간 탄창 무한·연사·피해 증가)</td></tr>
 <tr><td><kbd>K</kbd> · <kbd>Z</kbd></td><td>레벨과 스킬 · 회오리 베기(스킬을 배운 뒤)</td></tr><tr><td><kbd>F8</kbd></td><td>속도 표시 (FPS)</td></tr><tr><td><kbd>U</kbd> · <kbd>O</kbd></td><td>전설 스킬: 분신(Lv.70) · 거대 회오리(Lv.80)</td></tr>
@@ -399,7 +398,7 @@ const LIST={ship:'p/ship-large',pship:'p/ship-pirate-large',pship2:'p/ship-pirat
 const SKINNED=new Set(['smage','cm_b','cm_f','cf_c','cf_e','cf_f','pir1','pir2','pir3','hero','npc','npc2','deer','fox','wolf','alpaca','cow']);
 async function loadAll(){const L=new GLTFLoader(),keys=Object.keys(LIST);let n=0;
  const dec=t=>{const b=atob(t.trim()),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer};
- await Promise.all(keys.map(k=>L.loadAsync('m/'+LIST[k]+'.glb').then(g=>{toonify(g.scene);A[k]=g;n++;$('loadbar').firstChild.style.width=(n/keys.length*100)+'%';$('go').textContent=`섬 불러오는 중… ${n}/${keys.length}`})))}
+ await Promise.all(keys.map(k=>(function ldR(u,n=0){return Promise.race([L.loadAsync(u+(n?'?r='+n:'')),new Promise((_,j)=>setTimeout(()=>j(new Error('timeout '+u)),25000))]).catch(e=>n<3?ldR(u,n+1):Promise.reject(e))})('m/'+LIST[k]+'.glb').then(g=>{toonify(g.scene);A[k]=g;n++;$('loadbar').firstChild.style.width=(n/keys.length*100)+'%';$('go').textContent=`섬 불러오는 중… ${n}/${keys.length}`})))}
 const sizeCache={};
 function inst(k,h){const g=A[k];const o=SKINNED.has(k)?SU.clone(g.scene):g.scene.clone(true);
  if(h){if(!sizeCache[k]){const b=new THREE.Box3().setFromObject(g.scene,true);sizeCache[k]=b.getSize(V(0,0,0)).y||1}o.scale.setScalar(h/sizeCache[k])}return o}
@@ -464,7 +463,7 @@ for(const ev of['pointercancel','lostpointercapture'])cv.addEventListener(ev,()=
 const AIM={on:false,k:0,lmb:false,bloom:0},MAG={n:30,max:30,rl:0},AIMF=new THREE.Vector3();
 cv.addEventListener('mousedown',e=>{if(!started||paused||menuOpen||!PL||PL.aboard||PL.dead)return;if(e.button===2){AIM.on=true;if(hasGun())showGun()}else if(e.button===0&&AIM.on){AIM.lmb=true;if(curW().charge){if(bowCool<=0&&!(MAG.rl>0))chgStart();return}onClick()}});
 cv.addEventListener('mousedown',e=>{if(FM&&e.button===0)FM.hold=true});addEventListener('mouseup',e=>{if(FM&&e.button===0)FM.hold=false;if(e.button===2)AIM.on=false;if(e.button===0){AIM.lmb=false;if(CHG)chgEnd(true)}});addEventListener('blur',()=>{AIM.on=AIM.lmb=false});
-cv.addEventListener('wheel',e=>{e.preventDefault();if(started&&fpWheel(e.deltaY))return;dist=clamp(dist*(e.deltaY>0?1.1:.9),PL.aboard?26:5,PL.aboard?110:30)},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();dist=clamp(dist*(e.deltaY>0?1.1:.9),PL.aboard?26:5,PL.aboard?110:30)},{passive:false});
 const down=c=>keys[c]||(c==='KeyW'&&keys.ArrowUp)||(c==='KeyS'&&keys.ArrowDown)||(c==='KeyA'&&keys.ArrowLeft)||(c==='KeyD'&&keys.ArrowRight);
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;$('toasts').appendChild(d);setTimeout(()=>d.remove(),2900);const mx=(typeof WAVE!=='undefined'&&WAVE.on)||innerHeight<620?2:4;while($('toasts').children.length>mx)$('toasts').firstChild.remove()}
 {const c=document.createElement('div');c.id='topc';document.body.appendChild(c);for(const id of ['wv','pkhud','bossbar','toasts']){const e=document.getElementById(id);if(e)c.appendChild(e)}}
@@ -4599,7 +4598,7 @@ function wingUpdate(dt){if(!G.wings)return;wingAttach();const w=WING.w;if(!w)ret
  const el=$('wingbar');if(el){const show=G.wings&&!wingBlocked()&&(PL.fly||WING.st<WING.max-.01);if(el.hidden===show)el.hidden=!show;if(show)el.firstChild.style.width=(WING.st/WING.max*100)+'%'}}
 /* ================= 1인칭 모드 (휠 끝까지 당기면) ================= */
 const FP={want:false,k:0,vm:null,key:'',tip:null,bob:0,rl:0,sw:0};
-function fpOn(){return FP.want&&started&&!PL.aboard&&!PL.dead&&!(PL.rollT>0)&&!((PL.melT||0)>0)&&!FM&&!CINE&&!(PL.gather>0&&keys.KeyE)&&!(DK.boss&&!DK.boss.dead&&Math.hypot(DK.boss.x-PL.x,DK.boss.z-PL.z)<4.8)}
+function fpOn(){return false&&FP.want&&started&&!PL.aboard&&!PL.dead&&!(PL.rollT>0)&&!((PL.melT||0)>0)&&!FM&&!CINE&&!(PL.gather>0&&keys.KeyE)&&!(DK.boss&&!DK.boss.dead&&Math.hypot(DK.boss.x-PL.x,DK.boss.z-PL.z)<4.8)}
 function fpWheel(dy){if(PL.aboard)return false;if(!FP.want&&dy<0&&dist<=5.01){FP.want=true;toast('👁 1인칭 · 마우스 휠을 밀면 3인칭으로 돌아가요');return true}if(FP.want){if(dy>0){FP.want=false;dist=5.5}return true}return false}
 const FPM=(c,o={})=>{const m=new THREE.MeshBasicMaterial({color:c,depthTest:false,depthWrite:false,...o});m.userData=NOOUT;return m};
 function fpBuild(){const W=curW(),key=(W.magic?'staff':W.t)+'|'+(G.look&&G.look.cloth||'');if(FP.vm&&FP.key===key)return;if(FP.vm){cam.remove(FP.vm.g)}FP.key=key;
