@@ -60,7 +60,7 @@ kbd{display:inline-block;min-width:22px;padding:0 6px;margin:0 2px;border-radius
 #rlbar{position:fixed;left:50%;top:calc(50% + 46px);transform:translateX(-50%);width:150px;height:10px;background:#000a;border:2px solid #fff8;border-radius:6px;z-index:5;pointer-events:none}#rlbar[hidden]{display:none}#rlz{position:absolute;left:46%;width:18%;top:0;bottom:0;background:#ffcf3a;box-shadow:0 0 10px #ffcf3a}#rlk{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:#fff;box-shadow:0 0 6px #fff}#rlbar span{position:absolute;right:-22px;top:-5px;font:900 13px sans-serif;color:#ffcf3a;text-shadow:0 1px 2px #000}#rlbar.used #rlz{background:#777;box-shadow:none}
 #hurtv{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 140px 50px rgba(210,0,0,.55);opacity:0;transition:opacity .3s;z-index:5}
 #bossbar{position:fixed;left:50%;top:92px;transform:translateX(-50%);width:420px;text-align:center;font-weight:800;color:#fff;text-shadow:0 2px 0 #000a;pointer-events:none;z-index:4}
-#wingbar{position:fixed;left:50%;top:calc(50% + 48px);transform:translateX(-50%);width:120px;height:7px;background:#0009;border:2px solid #c9a4ffaa;border-radius:6px;overflow:hidden;pointer-events:none;z-index:4}#wingbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7a5bd0,#e0c8ff)}
+#wingbar{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);width:280px;height:18px;background:#0b0816cc;border:2px solid #c9a4ff;border-radius:10px;overflow:hidden;pointer-events:none;z-index:6;box-shadow:0 0 12px #7a5bd088}#wingbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7a5bd0,#e0c8ff);transition:width .1s}#wingbar b{position:absolute;inset:0;font:bold 12px/18px sans-serif;color:#fff;text-align:center;text-shadow:0 1px 2px #000}#wingbar.low i{background:linear-gradient(90deg,#c0303a,#ff8a6a)}
 #bossbar b{display:block;height:12px;margin-top:4px;background:#0008;border:2px solid #0009;border-radius:7px;overflow:hidden}#bossbar b i{display:block;height:100%;background:linear-gradient(90deg,#a3121c,#ff5a3d)}
 
 #banner{position:fixed;left:50%;top:118px;transform:translateX(-50%);z-index:3;pointer-events:none;opacity:0;padding:6px 34px;font:700 20px "Galmuri11","Black Han Sans",sans-serif;color:#fff3d6;letter-spacing:1px;text-shadow:2px 2px 0 #2a160a;
@@ -181,7 +181,7 @@ body.hd2d #buffs span{border-radius:2px;border:2px solid #c9a15a}
     <div id="loadbar"><i></i></div>
     <div id="loadmsg">3D 모델 불러오는 중 · PC 키보드·마우스 전용 · 자동 저장</div>
   </div>
-  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · <b id="ver">버전 2026.12.25-1114</b></div>
+  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · <b id="ver">버전 2026.12.25-1122</b></div>
 </div>
 
 <div id="res" class="hud" hidden></div>
@@ -209,7 +209,7 @@ body.hd2d #buffs span{border-radius:2px;border:2px solid #c9a15a}
 </div>
 <canvas id="map" class="hud" width="170" height="170" hidden></canvas>
 <div id="endRes" hidden></div>
-<div id="cross" class="hud" hidden><div id="hitm"></div><div id="hstx"></div><div id="ammo" hidden><span id="ammoT"></span><b><i id="ammoB"></i></b></div></div><div id="rlbar" hidden><i id="rlz"></i><b id="rlk"></b><span>R</span></div><div id="hurtv"></div><div id="banner"></div><div id="bnt" hidden></div><div id="buffs" hidden></div><div id="wv" hidden></div><div id="pkhud" hidden></div><div id="cookbar" hidden></div><div id="perk" hidden></div><div id="ewin" hidden></div><div id="combo" hidden></div><div id="ragev"></div><div id="hdir"></div><div id="bigt"></div><div id="wingbar" hidden><i></i></div><div id="bossbar" hidden><span id="bossN"></span><b><i id="bossB"></i></b></div>
+<div id="cross" class="hud" hidden><div id="hitm"></div><div id="hstx"></div><div id="ammo" hidden><span id="ammoT"></span><b><i id="ammoB"></i></b></div></div><div id="rlbar" hidden><i id="rlz"></i><b id="rlk"></b><span>R</span></div><div id="hurtv"></div><div id="banner"></div><div id="bnt" hidden></div><div id="buffs" hidden></div><div id="wv" hidden></div><div id="pkhud" hidden></div><div id="cookbar" hidden></div><div id="perk" hidden></div><div id="ewin" hidden></div><div id="combo" hidden></div><div id="ragev"></div><div id="hdir"></div><div id="bigt"></div><div id="wingbar" hidden><i></i><b></b></div><div id="bossbar" hidden><span id="bossN"></span><b><i id="bossB"></i></b></div>
 <div id="prompt" class="hud"></div>
 <div id="prog" class="hud" hidden><i></i></div>
 <div id="toasts" class="hud"></div>
@@ -4585,7 +4585,7 @@ function dkKey(c){if(!DK.on)return false;if(c==='KeyY'){dkExit('escape');return 
 function dkPromptIn(){if(DK.portal&&Math.hypot(PL.x-DKA.x,PL.z-(DKA.z-6))<6)return'<kbd>E</kbd> 마왕의 방으로 · <kbd>Y</kbd> 돌아가기';if(DK.portal)return'붉은 문 앞으로 가서 E · <kbd>Y</kbd> 돌아가기';return''}
 // ---- 깃 날개 ----
 const WING={w:null,st:8,max:8,on:false,hold:0};
-function wingAttach(){if(!G.wings||!PL||!PL.c)return;if(!WING.w){WING.w=DKM.buildWings(THREE,'feather',{grad:GRAD,span:3.4});WING.w.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}})}const w=WING.w,o=PL.c.o;if(w.g.parent!==o){o.add(w.g);o.updateWorldMatrix(true,false);const s=new THREE.Vector3();o.getWorldScale(s);const k=1/(s.y||1);w.g.scale.setScalar(k);w.g.position.set(0,1.62*k,-.32*k)}}
+function wingAttach(){if(!G.wings||!PL||!PL.c)return;if(!WING.w){WING.w=DKM.buildWings(THREE,'feather',{grad:GRAD,span:4.4});WING.w.g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}})}const w=WING.w,o=PL.c.o;if(w.g.parent!==o){o.add(w.g);o.updateWorldMatrix(true,false);const s=new THREE.Vector3();o.getWorldScale(s);const k=1/(s.y||1);w.g.scale.setScalar(k);w.g.position.set(0,1.62*k,-.32*k)}}
 function wingBlocked(){return WAVE.on||KR.on||DK.on||RAID.e||PL.aboard||FM||PL.dead}
 function wingPhys(dt){if(!G.wings)return 0;const blocked=wingBlocked();if(PL.grounded||PL.swim||blocked){WING.on=false;PL.fly=0;WING.hold=0;if(PL.grounded)WING.st=Math.min(WING.max,WING.st+dt*2);return 0}
  if(keys.Space)WING.hold+=dt;else WING.hold=0;let a=0;
@@ -4594,8 +4594,8 @@ function wingPhys(dt){if(!G.wings)return 0;const blocked=wingBlocked();if(PL.gro
  if((WING.fl=(WING.fl||0)-dt)<0&&PL.fly&&keys.Space&&WING.st>0){WING.fl=.32;sfx('whoosh',null,{v:.28,rate:1.5,jit:.1,cd:.1})}
  return a}
 function wingUpdate(dt){if(!G.wings)return;wingAttach();const w=WING.w;if(!w)return;const air=PL.fly&&!PL.grounded&&!PL.aboard;w.g.visible=!PL.aboard||true;
- w.fold+=((air?0:.85)-w.fold)*Math.min(1,dt*6);w.flap=air?(keys.Space&&WING.st>0?.55:.12):.05;w.speed=air&&keys.Space?7:3;w.update(T,dt);
- const el=$('wingbar');if(el){const show=G.wings&&!wingBlocked()&&(PL.fly||WING.st<WING.max-.01);if(el.hidden===show)el.hidden=!show;if(show)el.firstChild.style.width=(WING.st/WING.max*100)+'%'}}
+ w.fold+=((air?0:.1)-w.fold)*Math.min(1,dt*6);w.flap=air?(keys.Space&&WING.st>0?.55:.12):.08;w.speed=air&&keys.Space?7:3;w.update(T,dt);
+ const el=$('wingbar');if(el){const show=!!(G.wings&&!wingBlocked()&&(PL.fly||WING.st<WING.max-.01));if(el.hidden===show)el.hidden=!show;if(show){el.firstChild.style.width=(WING.st/WING.max*100)+'%';el.lastChild.textContent=`🪽 비행 ${WING.st.toFixed(1)}초`+(PL.fly?'':' · 땅에서 충전 중');el.classList.toggle('low',WING.st<2)}}}
 /* ================= 1인칭 모드 (휠 끝까지 당기면) ================= */
 const FP={want:false,k:0,vm:null,key:'',tip:null,bob:0,rl:0,sw:0};
 function fpOn(){return false&&FP.want&&started&&!PL.aboard&&!PL.dead&&!(PL.rollT>0)&&!((PL.melT||0)>0)&&!FM&&!CINE&&!(PL.gather>0&&keys.KeyE)&&!(DK.boss&&!DK.boss.dead&&Math.hypot(DK.boss.x-PL.x,DK.boss.z-PL.z)<4.8)}
