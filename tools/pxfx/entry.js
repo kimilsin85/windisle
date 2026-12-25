@@ -6,6 +6,14 @@ import * as smallEx from "pixelfx/fx/explosions/small-explosion.js";
 import * as bigEx from "pixelfx/fx/explosions/big-explosion.js";
 import * as lance from "pixelfx/fx/ice/ice-lance.js";
 import * as spikes from "pixelfx/fx/ice/ice-spikes.js";
+import * as pillar from "pixelfx/fx/fire/flame-pillar.js";
+import * as slam from "pixelfx/fx/impacts/ground-slam.js";
+import * as rock from "pixelfx/fx/nature/earth-spike.js";
+import * as geyser from "pixelfx/fx/water/geyser.js";
+import * as dark from "pixelfx/fx/shadow/dark-explosion.js";
+import * as sflame from "pixelfx/fx/shadow/shadow-flames.js";
+import * as tendril from "pixelfx/fx/shadow/shadow-tendrils.js";
+import * as hole from "pixelfx/fx/shadow/black-hole.js";
 import { zigzag, stroke, VOLT } from "pixelfx/fx/lightning/_lib.js";
 
 const PW = 2048, MAXH = 2048, WARM = [1.06, 1, .9], COLD = [1, 1, 1], ICE = ["#212f6b", "#2c58aa", "#3a8bd8", "#62c8f4", "#a6ecff", "#ffffff"];
@@ -15,7 +23,8 @@ const ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); retur
 /** 밝기를 담을 여유: 굽는 색을 1/GAIN 로 저장하고 셰이더에서 되돌린다 */
 export const GAIN = 2.4;
 
-function* bake() {
+/** set 0 = 마법 4종, set 1 = 보스 */
+function* bake(set = 0) {
   const clips = {}, pages = []; let pg = null;
   const page = () => { pg = { w: PW, h: MAXH, data: new Uint8Array(PW * MAXH * 4), x: 1, y: 1, row: 0 }; pages.push(pg) }; page();
   // 색 + 빛을 한 장(미리 곱한 알파)으로 합쳐 빈 테두리를 잘라 담는다
@@ -43,11 +52,13 @@ function* bake() {
   };
   // 이펙트 하나: from~from+dur(이펙트 시간)를 fps로 나눠 담는다
   function* clip(id, mod, o) {
-    const [w, h] = o.size || mod.meta.size, [ox, oy] = o.origin || mod.meta.origin, f = createFrame(w, h), fx = createFx(mod, { x: ox, y: oy, light: o.light ?? 1, ...o.opt }), fr = [], n = Math.round(o.dur * o.fps);
-    for (let i = 0; i < n; i++) { fx.update(i ? 1 / o.fps : 1 / 60); clearFrame(f); fx.draw(f); fr.push(put(f, ox, oy, o)); yield }
+    const [w, h] = o.size || mod.meta.size, [ox, oy] = o.origin || mod.meta.origin, [ax, ay] = o.anchor || [0, 0], f = createFrame(w, h), fx = createFx(mod, { x: ox, y: oy, light: o.light ?? 1, ...o.opt }), fr = [], n = Math.round(o.dur * o.fps);
+    for (let t = o.from || 0; t > 0; t -= 1 / 30) fx.update(1 / 30);
+    for (let i = 0; i < n; i++) { fx.update(i ? 1 / o.fps : 1 / 60); clearFrame(f); fx.draw(f); fr.push(put(f, ox + ax, oy + ay, o)); yield }
     clips[id] = { fps: o.fps * (o.speed || 1), loop: !!o.loop, fr };
   }
   const draw = (id, w, h, ox, oy, n, fps, o, fn) => { const f = createFrame(w, h), fr = []; for (let i = 0; i < n; i++) { clearFrame(f); const p = painterFor(f); p.place(ox, oy); fn(p, i); fr.push(put(f, ox, oy, o)) } clips[id] = { fps, fr } };
+  function* magic() {
   yield* clip("ball", fireball, { fps: 20, dur: 1.2, loop: 1, tint: WARM, hot: 1.1, opt: { radius: 6 } });
   yield* clip("lance", lance, { fps: 20, dur: .8, loop: 1, hot: .6, lt: .55, opt: { length: 34 } });
   const C = fit(VOLT, 8), R = new Rng(41);
@@ -64,10 +75,25 @@ function* bake() {
   yield* clip("small", smallEx, { fps: 20, dur: 2.3, speed: 1.35, tint: WARM, hot: 1.1, lt: .55, light: .8, floor: 5, opt: { stone: "#6b5a44" } });
   for (let v = 0; v < 3; v++) yield* clip(`spike${v}`, spikes, { fps: 20, dur: 2.7, speed: 1.15, size: [120, 100], origin: [60, 92], lt: .35, light: .7, hot: .35, floor: .5, opt: { reach: 30, height: 36, seed: 3 + v * 7 } });
   yield* clip("big", bigEx, { fps: 16, dur: 3.6, speed: 1.3, tint: WARM, hot: 1.1, lt: .55, floor: 6, opt: { stone: "#6b5a44" } });
+  }
+  function* bosses() {
+    yield* clip("slam", slam, { fps: 15, dur: 2.9, speed: 1.2, tint: WARM, lt: .5, floor: 5, opt: { stone: "#6b5a44" } });
+    for (let v = 0; v < 2; v++) yield* clip(`rock${v}`, rock, { fps: 15, from: .3, dur: 2.9, speed: 1.3, size: [150, 130], origin: [75, 112], lt: .5, hot: .5, floor: 4, opt: { seed: 5 + v * 6 } });
+    yield* clip("pillar", pillar, { fps: 14, from: .75, dur: 3.6, speed: 1.6, tint: WARM, hot: .3, lt: .4, floor: 5, opt: { stone: "#6b5a44", height: 105 } });
+    yield* clip("geyser", geyser, { fps: 14, from: 1.75, dur: 3.2, speed: 1.35, hot: .4, lt: .3 });
+    yield* clip("dark", dark, { fps: 15, from: .35, dur: 3.2, speed: 1.35, hot: 1.2, lt: .6, floor: 5 });
+    yield* clip("sflame", sflame, { fps: 14, dur: 2.4, loop: 1, hot: 1, lt: .5 });
+    yield* clip("tendril", tendril, { fps: 14, dur: 3.2, hot: .8, lt: .55 });
+    yield* clip("hole", hole, { fps: 14, dur: 4, loop: 1, hot: 1, lt: .6, anchor: [0, -68] });
+    yield* clip("cry", lance, { fps: 20, dur: .8, loop: 1, hot: 1, lt: .6, opt: { length: 40, palette: ["#24040f", "#4a0a22", "#8a1238", "#d42a58", "#ff5a80", "#ff9ab0", "#ffd8e0", "#ffffff"] } });
+    // 달그림자 여제의 초승달 칼날(오른쪽으로 날아감)
+    const M = ["#2a1150", "#6f2cc0", "#9d5cec", "#cfa6ff", "#ffffff"], moon = (p, R, th, dx, c) => { const a = [], b = []; for (let i = 0; i <= 24; i++) { const q = (i / 24 - .5) * 3.5, w = th * Math.cos(q / 3.5 * Math.PI); a.push([Math.cos(q) * R - R * .55 + dx, Math.sin(q) * R]); b.unshift([Math.cos(q) * (R - w) - R * .55 + dx, Math.sin(q) * R * .985]) } for (let i = 0; i < 24; i++) p.poly([a[i], a[i + 1], b[23 - i], b[24 - i]], c) };
+    draw("moon", 120, 88, 74, 44, 6, 18, { hot: 1.1, lt: .7 }, (p, i) => { const j = i % 3; p.glow(2, 0, 34 + j * 2, fit(M, 5)[2], .5); for (let k = 3; k > 0; k--) for (let y = -20; y <= 20; y += 5) p.line(-6 - k * 9 - (y * 7 + i * 5) % 9, y * .95, -k * 7, y * .95, fit(M, 5)[k > 2 ? 0 : 1], .8 - k * .2); moon(p, 25, 13, 0, fit(M, 5)[1]); moon(p, 25, 9, 0, fit(M, 5)[2]); moon(p, 25, 5.5, 0, fit(M, 5)[3]); moon(p, 25, 2.6, 0, fit(M, 5)[4]) }); clips.moon.loop = true; yield;
+  }
+  yield* set ? bosses() : magic();
   for (const p of pages) { const h = Math.min(MAXH, p === pg ? p.y + p.row + 1 : MAXH); p.h = h; p.data = p.data.slice(0, PW * h * 4) }
   return { gain: GAIN, clips, pages: pages.map(({ w, h, data }) => ({ w, h, data })) };
 }
 if (typeof document === "undefined") {
-  const g = bake(); let r; do r = g.next(); while (!r.done);
-  postMessage(r.value, r.value.pages.map(p => p.data.buffer));
+  for (const set of [0, 1]) { const g = bake(set); let r; do r = g.next(); while (!r.done); postMessage(r.value, r.value.pages.map(p => p.data.buffer)) }
 } else window.PXBAKE = bake;
