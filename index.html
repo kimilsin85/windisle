@@ -181,7 +181,7 @@ body.hd2d #buffs span{border-radius:2px;border:2px solid #c9a15a}
     <div id="loadbar"><i></i></div>
     <div id="loadmsg">3D 모델 불러오는 중 · PC 키보드·마우스 전용 · 자동 저장</div>
   </div>
-  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · 이펙트: pixelfx (MIT) · <b id="ver">버전 2026.12.25-1641</b></div>
+  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · 이펙트: pixelfx (MIT) · <b id="ver">버전 2026.12.25-1703</b></div>
 </div>
 
 <div id="res" class="hud" hidden></div>
@@ -520,7 +520,7 @@ function buildWorld(){
  /* 모닥불 */
  put('fire',0,FIRE_P.x,FIRE_P.z).scale.setScalar(5);put('fstand',0,FIRE_P.x,FIRE_P.z).scale.setScalar(6);put('stump',0,FIRE_P.x+2,FIRE_P.z+1).scale.setScalar(4);
  /* 밭 */
- const fz=FARM_P;for(let i=0;i<12;i++){const c=i%4,r=Math.floor(i/4),x=fz.x-4.8+c*3.2,z=fz.z-3.4+r*3.4;
+ const fz=FARM_P;for(let i=0;i<20;i++){const c=i%4,r=Math.floor(i/4),x=fz.x-4.8+c*3.2,z=fz.z-3.4+r*3.4;
   const g=new THREE.Group();g.position.set(x,FLAT[1].h,z);const d=inst('dirt',0);d.scale.set(6.5,4,8);g.add(d);const crop=new THREE.Group();g.add(crop);scene.add(g);PLOTS.push({g,crop,x,z,stageShown:-2})}
  for(let i=0;i<7;i++){const a=i/7*Math.PI*1.4+2.3;put('fence',0,fz.x+Math.cos(a)*12,fz.z+Math.sin(a)*10,-a+Math.PI/2).scale.setScalar(4.5)}
  {const wx=fz.x+9,wz=fz.z-8,gy=terrainH(wx,wz),T0=new THREE.Group();T0.position.set(wx,gy,wz);T0.rotation.y=-.6;scene.add(T0);
@@ -2459,7 +2459,7 @@ function findInteract(){if(PL.aboard||PL.dead)return null;let best=null,bd=1e9;c
  const cand=(o,d,r)=>{if(d<r&&d<bd){bd=d;best=o}};
  if(!PL.swim){for(const o of NODES)if(o.alive&&o.type)cand({k:'node',o},Math.hypot(o.x-P.x,o.z-P.z),o.type==='wood'?3:3.2);
   for(const a of ANIMALS)if(a.dead&&!a.butchered)cand({k:'corpse',o:a},Math.hypot(a.x-P.x,a.z-P.z),2.6+Math.max(0,ANI[a.type].h-2)*.6);
-  PLOTS.forEach((pl,i)=>{if(i<G.plots)cand({k:'plot',i},Math.hypot(pl.x-P.x,pl.z-P.z),1.9)});cand({k:'scare'},Math.hypot(SCARE.x-P.x,SCARE.z-P.z),2.8);
+  PLOTS.forEach((pl,i)=>{if(i<G.plots)cand({k:'plot',i},Math.hypot(pl.x-P.x,pl.z-P.z),1.9)});cand({k:'scare'},Math.hypot(SCARE.x-P.x,SCARE.z-P.z),2.8);if(FEXP.g)cand({k:'fexp'},Math.hypot(FEXP.x-P.x,FEXP.z-P.z),2.4);
   cand({k:'fire'},Math.hypot(FIRE_P.x-P.x,FIRE_P.z-P.z),3.5);for(const o of ECH)cand({k:'echest',o},Math.hypot(o.x-P.x,o.z-P.z)*.05,2.8);if(CAMP)cand({k:'camp'},Math.hypot(CAMP.x-P.x,CAMP.z-P.z)*.02,3);
   cand({k:'stall'},Math.hypot(STALL_P.x-P.x,STALL_P.z-P.z),4.5);
   cand({k:'guard'},Math.hypot(GUARD_P.x-P.x,GUARD_P.z-P.z),3.2);{const wd=Math.hypot(WRIGHT_P.x-P.x,WRIGHT_P.z-P.z);if(wd<3.2)cand({k:'wright'},wd*.2,3.2)}{const sd=Math.hypot(SIA_P.x-P.x,SIA_P.z-P.z);if(sd<3.2)cand({k:'sia'},sd*.2,3.2)}for(const w of COWS){if(w.follow)continue;const d=Math.hypot(w.x-P.x,w.z-P.z);if(d<3)cand({k:w.wild?'cowf':'cowm',o:w},d*.3,3)}
@@ -2478,6 +2478,7 @@ function promptFor(it){if(!it)return'';switch(it.k){
  case'corpse':return ANI[it.o.type].human?`<kbd>E</kbd> 길게: ${ANI[it.o.type].n} 약탈 (금화·재료)`:`<kbd>E</kbd> 길게: ${ANI[it.o.type].n} 손질 (고기·가죽)`;
  case'chest':{const n=pirLeft();return n?`보물상자 · 섬의 해적 ${n}명을 먼저 물리치세요`:(G.time<(G.chestT||0)?'빈 보물상자 · 해적이 다시 채워 넣을 때까지 기다리세요':'<kbd>E</kbd> 보물상자 열기')}
  case'scare':return scarePrompt();
+ case'fexp':return fexpPrompt();
  case'plot':{const s=plotState(it.i);if(s.s<0)return G.seeds[G.sel]>0?`<kbd>E</kbd> ${SEEDN[G.sel]} 심기 (남은 ${G.seeds[G.sel]}) · <kbd>1</kbd>~<kbd>4</kbd> 씨앗 바꾸기${G.gfert?` · ✨ 황금 비료 ${G.gfert}`:''}`:`${SEEDN[G.sel]}이 없어요 · 교역소에서 사거나 <kbd>1</kbd>~<kbd>4</kbd>로 바꾸기`;
   const f=G.farm[it.i],tag=f.sp==='gold'?'✨ 황금 ':f.sp==='giant'?'🎃 거대 ':'';return s.ripe?`<kbd>E</kbd> ${tag}${s.C.n} 수확하기`:`${tag}${s.C.n} 자라는 중 ${Math.round(s.p*100)}%${G.scare?' 💧':''}`}
  case'fire':return`<kbd>E</kbd> 모닥불 요리`;case'echest':return`<kbd>E</kbd> 강화 상자 열기 (금화 ${WAVE.cc})`;case'camp':return`<kbd>E</kbd> 전투 캠프 요리 (남은 ${CAMP?CAMP.uses:0}회)`;
@@ -2492,6 +2493,7 @@ function promptFor(it){if(!it)return'';switch(it.k){
  case'port':return`<kbd>E</kbd> 갈매기섬 교역소`}}
 function interact(it){if(!it)return;switch(it.k){
  case'scare':scareUse();break;
+ case'fexp':fexpUse();break;
  case'plot':{const i=it.i,s=plotState(i);if(s.s<0){if(G.seeds[G.sel]>0){G.seeds[G.sel]--;G.farm[i]={c:G.sel,t:G.time,sp:plantRoll(G.sel)};sfx('plant-seed',null,{v:.6});play(PL.c,'pick-up',.1,true);PL.actT=.6;sparkle(V(PLOTS[i].x,PLOTS[i].g.position.y+.5,PLOTS[i].z),0x9c6b3a);toast(`${CROPS[G.sel].n} 심음`)}else toast(`${SEEDN[G.sel]}이 없어요`)}
   else if(s.ripe){const C=s.C,f=G.farm[i],y=f.sp?specialHarvest(i,f,C):C.y;G.res[f.c]=(G.res[f.c]||0)+y;gainXP(6);G.seeds[f.c]=(G.seeds[f.c]||0)+2;if(!f.sp)toast(`+${y} ${C.n}, 씨앗 +2`);sfx('harvest',null,{v:.6});G.farm[i]=null;play(PL.c,'pick-up',.1,true);PL.actT=.6;sparkle(V(PLOTS[i].x,PLOTS[i].g.position.y+1,PLOTS[i].z),0xffd34b,10);sGood()}
   renderPlots();renderRes();save();break}
@@ -4892,8 +4894,21 @@ function ordAct(a){if(a!=='ord')return false;const O=ordG();if(!O.items||!O.item
  toast(`시아: 고마워요! 금화 +${O.gold} · 폭탄 호박 씨앗 +${O.seed}${O.fert?' · ✨ 황금 비료 +1':''}`);O.n++;O.items=null;gainXP(60);
  sfx('coin-bag',null,{v:.7});setTimeout(()=>sfx('victory',null,{v:.4}),250);sGood();siaAct('cheer');if(SIA){SIA.t=2.4;SIA.talk=3}
  if(SIA_P)sparkle(V(SIA_P.x,terrainH(SIA_P.x,SIA_P.z)+2,SIA_P.z),0xffd34b,16);bigText('📦 납품 완료!','#ffd23a');save();renderMenu();renderRes();return true}
-function farmUpdate(dt){scareUpdate(dt);SCARE.fx=(SCARE.fx||0)-dt;if(SCARE.fx>0)return;SCARE.fx=.3;if(Math.hypot(PL.x-FARM_P.x,PL.z-FARM_P.z)>60)return;
+function farmUpdate(dt){scareUpdate(dt);fexpUpdate();SCARE.fx=(SCARE.fx||0)-dt;if(SCARE.fx>0)return;SCARE.fx=.3;if(Math.hypot(PL.x-FARM_P.x,PL.z-FARM_P.z)>60)return;
  for(let i=0;i<G.plots;i++){const f=G.farm[i];if(!f||!f.sp)continue;const P=PLOTS[i];const rp=plotState(i).ripe;if(f.sp==='gold'||rp)puff(V(P.x+rv(2),P.g.position.y+.6+Math.random()*(f.sp==='giant'?2.5:1),P.z+rv(2)),{c:f.sp==='gold'?0xffe07a:0xffb050,s:rp?.35:.2,v:V(0,1.2,0),life:.8,add:true})}}
+/* 밭 넓히기 */
+const FEXP={g:null,n:-1,x:0,z:0},FEXP_MAX=20;
+function fexpCost(){const k=(G.plots-6)/2;return{wood:12+k*4,stone:6+k*2,gold:40+k*20}}
+function fexpPos(){const a=PLOTS[G.plots],b=PLOTS[Math.min(PLOTS.length-1,G.plots+1)];return{x:(a.x+b.x)/2,z:(a.z+b.z)/2}}
+function fexpUpdate(){if(FEXP.n===G.plots)return;FEXP.n=G.plots;if(FEXP.g){scene.remove(FEXP.g);FEXP.g=null}if(G.plots>=Math.min(FEXP_MAX,PLOTS.length))return;
+ const p=fexpPos();FEXP.x=p.x;FEXP.z=p.z;const g=new THREE.Group();g.position.set(p.x,terrainH(p.x,p.z),p.z);scene.add(g);FEXP.g=g;
+ const sg=inst('sign',1.2);sg.rotation.y=Math.PI;g.add(sg);
+ for(let j=0;j<2;j++){const P=PLOTS[G.plots+j];if(!P)continue;for(const[dx,dz]of[[-1.3,-1.4],[1.3,-1.4],[-1.3,1.4],[1.3,1.4]]){const st=mesh(new THREE.CylinderGeometry(.06,.08,.7,5),M(0xa07040));st.position.set(P.x-p.x+dx,.35,P.z-p.z+dz);g.add(st)}}}
+function fexpPrompt(){return`<kbd>E</kbd> 밭 넓히기 (+2칸 → ${G.plots+2}칸) · ${costTxt(fexpCost())}`}
+function fexpUse(){const c=fexpCost();if(!canPay(c)){toast(`재료가 부족해요 · ${costTxt(c)}`);sfx('click-soft',null,{v:.4});return}pay(c);G.plots+=2;
+ for(let j=G.plots-2;j<G.plots;j++){const P=PLOTS[j];if(!P)continue;for(let k=0;k<12;k++)puff(V(P.x+rv(2.4),P.g.position.y+.3,P.z+rv(2.4)),{c:k%2?0x8a6a45:0x6a4a2a,s:.5,v:V(rv(4),2+Math.random()*3,rv(4)),g:9,life:.8});sparkle(V(P.x,P.g.position.y+.6,P.z),0x9ce07a,10)}
+ sfx('hammer-hit',V(FEXP.x,1,FEXP.z),{v:.6});setTimeout(()=>sfx('rock-crumble',null,{v:.4}),180);setTimeout(()=>sfx('plant-seed',null,{v:.6}),380);sGood();play(PL.c,'interact-right',.1,true);PL.actT=.6;
+ bigText(`🌱 밭 넓히기! ${G.plots}칸`,'#9ce07a');toast(G.plots>=FEXP_MAX?'밭을 끝까지 넓혔어요 (20칸)':`밭이 ${G.plots}칸이 됐어요 · 다음 확장은 표지판에서`);renderPlots();renderRes();save()}
 /* ---- 도전 보상 안내 ---- */
 function chalHtml(){const ok=b=>b?'<b class="cg">✅ 얻음</b>':'<b class="cl">🔒 아직</b>',lv=G.fortLvl||0,U=unl(),dk=G.dk||{},ow=G.orcWins||0;
  const row=(ic,n,where,every,first)=>`<div class="chr"><div class="chh">${ic} <b>${n}</b> <i>${where}</i></div><div class="che">매번: ${every}</div>${first?`<div class="chf">${first}</div>`:''}</div>`;
@@ -5345,7 +5360,7 @@ function frame(now){R.info.autoReset=false;R.info.reset();let dt=Math.min((now-l
  if(!started||paused){if(PS.state==='float')floatShip(PS,dt);EN.forEach(e=>floatShip(e,dt))}
  updateSky();updateFx(paused?0:dt);camUpdate(dt);if(FM)fishCam(cam,dt);if(TUTCAM)TUTCAM(cam);if(window.__camOv)window.__camOv(cam);PXF.update(paused?0:dt);if(started)hud();if(started)dcUpdate(Math.max(dt,.016));const t1=performance.now();if(HD.on&&COMP)renderStyle(dt);else FX.render(scene,cam);const t2=performance.now();PERF.lu=t1-t0;PERF.lr=t2-t1;perfHud(now,t1-t0,t2-t1)}
 function loop(now){requestAnimationFrame(loop);frame(now)}
-window.__hit=(a,d)=>hitAnimal(a,d);window.__camY=()=>CAMY;window.__fitd=()=>FITD;window.__camCine=(p,d)=>camCine(p,d);window.__cine=()=>CINE;window.__W={WM:()=>WMILL,SCARE,scareUse,ordG,ordAct,plantRoll,BOMB,bombTarget,bombThrow,bombMesh,openMenu,OI,PXF,firePatch,fireBurst,iceBurst,zap,FP,fpWheel,DK,DKA,DKC,dkEnter,dkExit,dkNear,WING,wingAttach,dkStart,PERF,WPK:()=>WPK,setWPK:(o)=>{WPK=o},UP,addWeapon,equip,UNL,unl,endRes,mvLeap,mvCharge,mvRoll,DC,hurtPlayer,PETf:()=>PET,PDLprev:(o)=>{const m=PDL.build(THREE,{grad:GRAD,...o});scene.add(m.g);return m},SCALL,shipCall,shipCallSpot,MERCS,hireMerc,hurtMerc,reviveMerc,fireMerc,mercsInit,SCN:()=>scene,RNDR:()=>R,CROWNS,ORBS,WAVE,DEB,PT,FORT,FC,FR,fp,fortBlock,plSolid,ISL,HOUSE_P,FARM_P,FIRE_P,STALL_P,DOCK,PIER,PS:()=>PS,NODES,FSPAWN,mfoes,siaAct,COWS,ranchG,feedCow,milkCow,cowEnter,ranchAct,SIA_P,RANCH,MILK_T,SIAf:()=>SIA,makeCow,cowSpot,terrainH,PIERf:()=>PIER,SLIP,WRIGHT_P,WRf:()=>WRIGHT,rampH,RAMP,MONC,monAI,raiseDead,CAMO,TUTS,TSTEP,tutGo,renderRes,deathFx,KX,DEB,rainStart,MAGI,SPELLS,castMagic,freezeA,giveStaff,STASH_P,stashAction,stashUsed,DRIFT,WRK,driftSpawn,mapPiece,wreckSpawn,endlessStart,ORBS,ECH,AUTO,orbDrop,campPlace,cookDish,grillStart,CAMPf:()=>CAMP,COOKf:()=>COOK,campHurt,suBoom,DRG,suStart,suGain,krBall,explode,krFirst,chgStart,chgEnd,KR,krStart,krEnd,krLeg,krWeak,spawnWave,RAID,raidStart,raidEnd,raidNear,perkOpen,perkPick,perkHit,rollBomb,WPK:()=>WPK,setTool,showGun,mailAdd,MAIL_P,PORTALS,usePortal,WAVE,waveStart,nextWave,CMB,ult,BARRELS,blowBarrel,ARENA,waveSpawn,melee};window.__B3=THREE.Box3;window.__th=terrainH;window.__AR=ARROWS;window.__aw=addWeapon;window.__eq=equip;window.__step=(n,dt)=>{for(let i=0;i<n;i++){last-=dt*1000;frame(last+dt*1000)}};
+window.__hit=(a,d)=>hitAnimal(a,d);window.__camY=()=>CAMY;window.__fitd=()=>FITD;window.__camCine=(p,d)=>camCine(p,d);window.__cine=()=>CINE;window.__W={WM:()=>WMILL,FEXP,fexpUse,SCARE,scareUse,ordG,ordAct,plantRoll,BOMB,bombTarget,bombThrow,bombMesh,openMenu,OI,PXF,firePatch,fireBurst,iceBurst,zap,FP,fpWheel,DK,DKA,DKC,dkEnter,dkExit,dkNear,WING,wingAttach,dkStart,PERF,WPK:()=>WPK,setWPK:(o)=>{WPK=o},UP,addWeapon,equip,UNL,unl,endRes,mvLeap,mvCharge,mvRoll,DC,hurtPlayer,PETf:()=>PET,PDLprev:(o)=>{const m=PDL.build(THREE,{grad:GRAD,...o});scene.add(m.g);return m},SCALL,shipCall,shipCallSpot,MERCS,hireMerc,hurtMerc,reviveMerc,fireMerc,mercsInit,SCN:()=>scene,RNDR:()=>R,CROWNS,ORBS,WAVE,DEB,PT,FORT,FC,FR,fp,fortBlock,plSolid,ISL,HOUSE_P,FARM_P,FIRE_P,STALL_P,DOCK,PIER,PS:()=>PS,NODES,FSPAWN,mfoes,siaAct,COWS,ranchG,feedCow,milkCow,cowEnter,ranchAct,SIA_P,RANCH,MILK_T,SIAf:()=>SIA,makeCow,cowSpot,terrainH,PIERf:()=>PIER,SLIP,WRIGHT_P,WRf:()=>WRIGHT,rampH,RAMP,MONC,monAI,raiseDead,CAMO,TUTS,TSTEP,tutGo,renderRes,deathFx,KX,DEB,rainStart,MAGI,SPELLS,castMagic,freezeA,giveStaff,STASH_P,stashAction,stashUsed,DRIFT,WRK,driftSpawn,mapPiece,wreckSpawn,endlessStart,ORBS,ECH,AUTO,orbDrop,campPlace,cookDish,grillStart,CAMPf:()=>CAMP,COOKf:()=>COOK,campHurt,suBoom,DRG,suStart,suGain,krBall,explode,krFirst,chgStart,chgEnd,KR,krStart,krEnd,krLeg,krWeak,spawnWave,RAID,raidStart,raidEnd,raidNear,perkOpen,perkPick,perkHit,rollBomb,WPK:()=>WPK,setTool,showGun,mailAdd,MAIL_P,PORTALS,usePortal,WAVE,waveStart,nextWave,CMB,ult,BARRELS,blowBarrel,ARENA,waveSpawn,melee};window.__B3=THREE.Box3;window.__th=terrainH;window.__AR=ARROWS;window.__aw=addWeapon;window.__eq=equip;window.__step=(n,dt)=>{for(let i=0;i<n;i++){last-=dt*1000;frame(last+dt*1000)}};
 async function boot(d){
  if(window.__TUT)G.look={g:'m',s:2};else try{const s=(d&&d.G)||JSON.parse(localStorage.getItem(KEY)||'null');if(s)Object.assign(G,s,{res:{...G.res,...s.res},seeds:{...G.seeds,...s.seeds},up:{...G.up,...s.up}});if(s&&!s.gid)window.__legacySave=1}catch(e){}if(!G.gid){G.gid=Date.now().toString(36)+Math.random().toString(36).slice(2,8);if(window.__legacySave&&!window.__TUT){G.gidLegacy=1;try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}}
  updateSky();
