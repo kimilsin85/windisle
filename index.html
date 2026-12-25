@@ -117,7 +117,7 @@ body.hd2d #buffs span{border-radius:2px;border:2px solid #c9a15a}
 @keyframes tf{0%{opacity:0;transform:translateY(-6px)}10%,75%{opacity:1;transform:none}100%{opacity:0}}
 #topbtns{position:fixed;right:156px;top:12px;z-index:3;display:flex;gap:6px}
 #topbtns button{background:var(--panel);min-height:34px;padding:5px 11px;font-size:13px}
-#topbtns #fillBtn{background:var(--acc)}#topbtns #fillBtn[hidden]{display:none!important}
+#topbtns #fillBtn{background:var(--acc)}#topbtns #chalBtn{background:#8a5a12}.chal{max-width:820px;max-height:86vh;overflow:auto}.chal .chs{font-size:12px;opacity:.75;margin:2px 0 8px}.chal .chg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chal .chr{background:#0003;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5}.chal .chh b{font-size:15px}.chal .chh i{font-style:normal;font-size:11px;opacity:.7}.chal .chf{color:#ffd08a}.chal .cg{color:#7fe08a;font-size:12px}.chal .cl{color:#c8b8a0;font-size:12px;opacity:.85}.chal h3{margin:12px 0 2px;font-size:16px}.chal h3 span{font-size:13px;color:#ffd08a;margin-left:8px}.chal .chu{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.chal .chu div{background:#0003;border-radius:8px;padding:6px 8px;font-size:12px;display:flex;flex-direction:column;gap:2px}.chal .chu div.got{background:#2a5a2a66}.chal .chu i{font-style:normal;color:#ffd08a}.chal .chu span{opacity:.8}.chal #chalClose{margin-top:10px}#topbtns #fillBtn[hidden]{display:none!important}
 .lookp{position:fixed;left:14px;top:50%;transform:translateY(-50%);z-index:6;background:#0a3446ee;border-radius:16px;padding:16px 18px;width:330px;box-shadow:0 16px 50px rgba(0,0,0,.45);border-top:5px solid var(--acc);color:#fff}
 .lookp h2{margin:0 0 10px;font-size:20px}.lookp h4{margin:12px 0 6px;font-size:13px;opacity:.8;font-weight:600}
 .lookp .row{display:flex;flex-wrap:wrap;gap:6px}.lookp .row button{min-height:32px;padding:4px 10px;font-size:13px;background:#1d4d63}
@@ -181,13 +181,13 @@ body.hd2d #buffs span{border-radius:2px;border:2px solid #c9a15a}
     <div id="loadbar"><i></i></div>
     <div id="loadmsg">3D 모델 불러오는 중 · PC 키보드·마우스 전용 · 자동 저장</div>
   </div>
-  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · 이펙트: pixelfx (MIT) · <b id="ver">버전 2026.12.25-1535</b></div>
+  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · 이펙트: pixelfx (MIT) · <b id="ver">버전 2026.12.25-1551</b></div>
 </div>
 
 <div id="res" class="hud" hidden></div>
 <div id="obj" class="hud" hidden><b id="objT"></b><span id="objD"></span></div>
 <div id="wind" class="hud" hidden><div id="dial"><div id="warrow"></div></div>바람<span id="clock"></span></div>
-<div id="topbtns" hidden><button id="loginBtn" hidden>Google 로그인</button><button id="styleBtn">화풍</button><button id="fxqBtn">이펙트: 높음</button><button id="camBtn">카메라</button><button id="armsBtn">가방 I</button><button id="skBtn">스킬 K</button><button id="lookBtn">꾸미기 C</button><button id="fillBtn">재료 채우기</button><button id="unstuckBtn">탈출 Y</button><button id="helpBtn">조작법 H</button><button id="muteBtn">소리 M</button></div>
+<div id="topbtns" hidden><button id="loginBtn" hidden>Google 로그인</button><button id="styleBtn">화풍</button><button id="fxqBtn">이펙트: 높음</button><button id="camBtn">카메라</button><button id="armsBtn">가방 I</button><button id="skBtn">스킬 K</button><button id="lookBtn">꾸미기 C</button><button id="fillBtn">재료 채우기</button><button id="unstuckBtn">탈출 Y</button><button id="chalBtn">🏆 도전 보상</button><button id="helpBtn">조작법 H</button><button id="muteBtn">소리 M</button></div>
 <button id="tutSide" hidden>▶ 체험 다시 보기<small>Lv.5까지 · 기록은 그대로</small></button>
 <div id="mercHud" hidden></div>
 <div id="hpbox" class="hud box" hidden>
@@ -222,7 +222,7 @@ body.hd2d #buffs span{border-radius:2px;border:2px solid #c9a15a}
 <div id="tutEnd" class="overlay" hidden><div class="panel"><h2>체험 완료!</h2><p class="sub">크라켄을 잡으러 갈 준비를 하자. 이제 진짜 모험을 시작합니다.</p>
 <div class="tcards"><div><b>🏠 집 완성하기</b><span>나무·돌을 모아 5단계까지. 침대에서 쉬고 부활</span></div><div><b>⛵ 배 만들기</b><span>조선대에서 배를 지어 바다로. 해적선·크라켄에 도전</span></div><div><b>⚔ 생존전 10웨이브</b><span>결투의 섬에서 강해지기. 완주하면 광선검</span></div></div>
 <p class="sub" id="tutKeep">해변부터 얻은 무기·재료·집은 그대로 이어집니다. (처음 장면의 전설 무기는 돌려드렸어요)</p><button id="tutDone">모험 시작하기 ▶</button></div></div>
-<div id="help" class="overlay" hidden><div class="panel help"><h2>조작법</h2>
+<div id="chal" class="overlay" hidden><div class="panel help chal"></div></div><div id="help" class="overlay" hidden><div class="panel help"><h2>조작법</h2>
 <table>
 <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · <kbd>Shift</kbd></td><td>걷기 · 달리기</td></tr>
 <tr><td><kbd>Y</kbd></td><td>탈출 (끼었을 때 안전한 곳으로 이동)</td></tr>
@@ -3206,7 +3206,7 @@ function onKey(c){
  if(c==='KeyY'){unstuck();return}
  if(c==='KeyC'){$('look').hidden?openLook():closeLook();return}
  if(c==='KeyM'){muted=!muted;toast(muted?'소리 끔':'소리 켬');return}
- if(c==='Escape'){if(!$('look').hidden){closeLook();return}if(menuOpen)closeMenu();$('help').hidden=true;paused=false;return}
+ if(c==='Escape'){if(!$('chal').hidden){chalClose();return}if(!$('look').hidden){closeLook();return}if(menuOpen)closeMenu();$('help').hidden=true;paused=false;return}
  if(menuOpen){if(c==='KeyE'||c==='KeyB'||c==='KeyT'||c==='KeyI'||c==='KeyK')closeMenu();return}
  if(paused||PL.dead)return;
  if((c==='ShiftLeft'||c==='ShiftRight')&&!PL.aboard){const t=performance.now();if(t-(PL.shT||0)<320){PL.shT=0;roll();return}PL.shT=t}
@@ -4663,7 +4663,7 @@ function dkInit(){const c=CST.buildCastle(THREE,'sky',{grad:GRAD});c.g.position.
  const rm=bm.clone();rm.opacity=.6;const ring=new THREE.Mesh(new THREE.RingGeometry(6,7.5,40).rotateX(-Math.PI/2),rm);ring.position.set(DKC.x+62,.6,DKC.z);ring.userData.dcm=1;scene.add(ring);DK.ring=ring}
 const dkGate=()=>({x:DKC.x+62,z:DKC.z});
 function dkNear(){if(DK.on||PL.dead||WAVE.on||KR.on||RAID.e)return false;const g=dkGate(),x=PL.aboard?PS.x:PL.x,z=PL.aboard?PS.z:PL.z;return(PL.aboard||PL.swim)&&Math.hypot(x-g.x,z-g.z)<(PL.aboard?70:40)}
-function dkPrompt(){return !G.dk||!G.dk.moon?'<kbd>F</kbd> 하늘 마왕성 정문으로 · 달그림자 여제와 결투':(!G.dk.abyss?'<kbd>F</kbd> 하늘 마왕성 정문으로 · 마왕의 방':'<kbd>F</kbd> 하늘 마왕성 다시 도전')}
+function dkPrompt(){return !G.dk||!G.dk.moon?'<kbd>F</kbd> 하늘 마왕성 정문으로 · 달그림자 여제와 결투 (마왕 첫 승리 보상: 🪽 깃 날개)':(!G.dk.abyss?'<kbd>F</kbd> 하늘 마왕성 정문으로 · 마왕의 방 (첫 승리 보상: 🪽 깃 날개)':'<kbd>F</kbd> 하늘 마왕성 다시 도전')}
 function dkTerrain(x,z){const dx=x-DKA.x,dz=z-DKA.z;return dx*dx+dz*dz<30.5*30.5?DKA.y:null}
 function dkFree(x,z){return Math.hypot(x-DKA.x,z-DKA.z)<=DKA.R}
 function dkEnter(){G.dk=G.dk||{};if(FM)endFish();DK.ret={aboard:PL.aboard,x:PL.aboard?PS.x:PL.x,z:PL.aboard?PS.z:PL.z};
@@ -4784,6 +4784,22 @@ function wingPhys(dt){if(!G.wings)return 0;const blocked=wingBlocked();if(PL.gro
 function wingUpdate(dt){if(!G.wings)return;wingAttach();const w=WING.w;if(!w)return;const air=PL.fly&&!PL.grounded&&!PL.aboard;if(AIM.on||AIM.k>.1||(PL.shootT||0)>0)WING.hide=.7;else WING.hide=Math.max(0,(WING.hide||0)-dt);w.g.visible=!(WING.hide>0);
  w.fold+=((air?0:.1)-w.fold)*Math.min(1,dt*6);w.flap=air?(keys.Space&&WING.st>0?.55:.12):.08;w.speed=air&&keys.Space?7:3;w.update(T,dt);
  const el=$('wingbar');if(el){const show=!!(G.wings&&!wingBlocked()&&(PL.fly||WING.st<WING.max-.01));if(el.hidden===show)el.hidden=!show;if(show){el.firstChild.style.width=(WING.st/WING.max*100)+'%';el.lastChild.textContent=`🪽 비행 ${WING.st.toFixed(1)}초`+(PL.fly?'':' · 땅에서 충전 중');el.classList.toggle('low',WING.st<2)}}}
+/* ---- 도전 보상 안내 ---- */
+function chalHtml(){const ok=b=>b?'<b class="cg">✅ 얻음</b>':'<b class="cl">🔒 아직</b>',lv=G.fortLvl||0,U=unl(),dk=G.dk||{},ow=G.orcWins||0;
+ const row=(ic,n,where,every,first)=>`<div class="chr"><div class="chh">${ic} <b>${n}</b> <i>${where}</i></div><div class="che">매번: ${every}</div>${first?`<div class="chf">${first}</div>`:''}</div>`;
+ let h='<h2>🏆 도전과 보상</h2><p class="chs">도전하기 전에 무엇을 얻을 수 있는지 확인하세요 · ✅ 표시는 이미 얻은 보상</p><div class="chg">';
+ h+=row('🏰','하늘 마왕성',' · 서쪽 먼바다 보라 빛기둥(배로 가서 F)',`여제 금화 120·부품 3·희귀 무기 / 마왕 금화 180·부품 4·전설 무기`,`첫 승리: 여제 금화 200·부품 5 + 마왕의 방 열림 ${ok(dk.moon)} · 마왕 금화 300·부품 8 + <b>🪽 깃 날개(비행)</b> ${ok(G.wings)}`);
+ h+=row('🦑','난파선 크라켄',' · 결투의 섬 해경 메뉴 「도전」, 10분마다',`다리 하나당 금화 20·로켓 보충 · 처치 금화 300·부품 5·<b>전설 무기</b>`,`첫 처치: <b>🔥 화로포</b>(충전 대포) + 크라켄 뱃머리 장식 ${ok(G.krKills)}`);
+ h+=row('🐺','오크 섬 대족장',' · 남쪽 섬, 10분 뒤 재정비',`금화 ${G.pet||G.petOpen?120+30*Math.min(5,ow+1):150}·부품 5·희귀 이상 무기`,`첫 처치: <b>🐺 늑대 펫</b>(우리 문이 열림) ${ok(G.pet)}`);
+ h+=row('☠','해골 요새',` · 남서쪽 섬, 지금 Lv.${lv+1}, 3분 뒤 재정비`,`금화 ${120+60*lv}·철 10·구운 고기 3·${lv>=2?'희귀/전설 50:50':'희귀 이상'} 무기 + 갇힌 주민 1명 구출`,'');
+ h+=row('⚔','웨이브 생존전 10웨이브',' · 결투의 섬',`완주 금화 300·부품 10·희귀 이상 무기`,`첫 완주: <b>⚡ 광선검</b>(Q 근접이 광선검으로) ${ok(G.saber)}`);
+ h+=row('🗺','보물 지도 난파선',` · 표류물·해적선에서 지도 조각 ${G.mapP||0}/4`,`금화 250~349·부품 8·철 8·희귀 이상 무기`,'');
+ h+=row('🏴','검은돛 암초 보물상자',' · 북동쪽, 해적을 모두 물리친 뒤',`금화 60(+격침 수×2)·철 6, 5분마다 다시 채워짐`,'');
+ h+='</div><h3>⏱ 10분 생존전 해금 <span>모은 점수 '+U.pts+'</span></h3><p class="chs">점수 = 버틴 분×10 + 처치 20명당 1(최대 30) + 완주 40 · 판마다 금화 = 버틴 초÷5 + 처치 수</p><div class="chu">';
+ for(const u of UNL){const g=U.got.includes(u.k);h+=`<div class="${g?'got':''}"><b>${u.ic} ${u.n}</b><i>${g?'✅ 해금됨':u.pts+'점 (남은 '+Math.max(0,u.pts-U.pts)+')'}</i><span>${u.d}</span></div>`}
+ return h+'</div><button id="chalClose">닫기</button>'}
+function chalOpen(){if(menuOpen)closeMenu();const e=$('chal');e.querySelector('.panel').innerHTML=chalHtml();e.hidden=false;paused=true;$('chalClose').onclick=chalClose}
+function chalClose(){$('chal').hidden=true;paused=false;cv.focus()}
 /* ================= 1인칭 모드 (휠 끝까지 당기면) ================= */
 const FP={want:false,k:0,vm:null,key:'',tip:null,bob:0,rl:0,sw:0};
 function fpOn(){return false&&FP.want&&started&&!PL.aboard&&!PL.dead&&!(PL.rollT>0)&&!((PL.melT||0)>0)&&!FM&&!CINE&&!(PL.gather>0&&keys.KeyE)&&!(DK.boss&&!DK.boss.dead&&Math.hypot(DK.boss.x-PL.x,DK.boss.z-PL.z)<4.8)}
@@ -5245,7 +5261,7 @@ $('look').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.id===
 $('lookBtn').onclick=e=>{e.currentTarget.blur();$('look').hidden?openLook():closeLook()};
 $('fillBtn').onclick=()=>{if(G.filled){toast('재료 채우기는 캐릭터마다 한 번만 받을 수 있어요');cv.focus();return}G.filled=1;$('fillBtn').hidden=true;const r=G.res;Object.assign(r,{wood:Math.max(r.wood,300),stone:Math.max(r.stone,150),iron:Math.max(r.iron,150),fiber:Math.max(r.fiber,150),hide:Math.max(r.hide,60),meat:Math.max(r.meat,20),fish:Math.max(r.fish||0,10),corn:Math.max(r.corn,40),carrot:Math.max(r.carrot,40),pumpkin:Math.max(r.pumpkin,20),gold:Math.max(r.gold,500)});
  for(const k in G.seeds)G.seeds[k]=Math.max(G.seeds[k],12);renderRes();if(menuOpen)renderMenu();save();cv.focus();toast('재료 지급 완료 · 이 캐릭터는 한 번만 받을 수 있어요')};
-$('skBtn').onclick=()=>{if(started)openMenu('skills')};$('armsBtn').onclick=()=>{if(started&&!PL.dead)openMenu('arms')};$('styleBtn').onclick=()=>{toggleStyle();cv.focus()};$('fxqBtn').onclick=()=>{fxQualityToggle();cv.focus()};$('camBtn').onclick=()=>camPanel();$('fxqBtn').textContent=`이펙트: ${fxHi()?'높음':'낮음'}`;$('helpBtn').onclick=()=>{$('help').hidden=false;paused=true};$('helpClose').onclick=()=>{$('help').hidden=true;paused=false;cv.focus()};
+$('skBtn').onclick=()=>{if(started)openMenu('skills')};$('armsBtn').onclick=()=>{if(started&&!PL.dead)openMenu('arms')};$('styleBtn').onclick=()=>{toggleStyle();cv.focus()};$('fxqBtn').onclick=()=>{fxQualityToggle();cv.focus()};$('camBtn').onclick=()=>camPanel();$('fxqBtn').textContent=`이펙트: ${fxHi()?'높음':'낮음'}`;$('helpBtn').onclick=()=>{$('help').hidden=false;paused=true};$('chalBtn').onclick=()=>{if(started)chalOpen()};$('helpClose').onclick=()=>{$('help').hidden=true;paused=false;cv.focus()};
 $('muteBtn').onclick=()=>{muted=!muted;toast(muted?'소리 끔':'소리 켬')};
 window.__cam=(a,b,c)=>{yaw=a;pitch=b;dist=c};window.__proj=(x,z)=>{const a=ANIMALS.find(q=>q.x===x&&q.z===z);const v=V(x,terrainH(x,z)+(a?ANI[a.type].h*.55:1),z).project(cam);const r=cv.getBoundingClientRect();return[(v.x+1)/2*r.width+r.left,(1-v.y)/2*r.height+r.top]};window.__G=G;window.__cm=()=>cam;window.__AIM=AIM;window.__F=FORT;window.__GP=GUARD_P;window.__M=MERCS;window.__CG=CG;window.__EN=EN;window.__MAG=MAG;window.__get=()=>({PL,PS,EN,ANIMALS,PLOTS,SEA,G});window.__api={interact,findInteract,openMenu,closeMenu,renderHouse,renderPlots,spawnWave,hitAnimal};
 import('./cloud.js').then(m=>m.initCloud({KEY,getG:()=>G})).catch(e=>console.warn('cloud off',e));
