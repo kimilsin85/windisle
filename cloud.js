@@ -47,14 +47,24 @@ export async function initCloud({ KEY, getG }) {
   const toast = t => { const el = document.createElement('div'); el.textContent = t;
     el.style.cssText = 'position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1d2b36ee;color:#fff;padding:8px 16px;border-radius:10px;z-index:9;font:14px sans-serif';
     document.body.appendChild(el); setTimeout(() => el.remove(), 2600); };
+  const loginMsg = (t, ms = 6000) => { let m = document.getElementById('loginMsg'); if (!m) { m = document.createElement('div'); m.id = 'loginMsg'; m.style.cssText = 'position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:100;max-width:min(560px,92vw);background:#13202aee;color:#ffe9c8;border:2px solid #c9a15a;border-radius:10px;padding:9px 14px;font:14px/1.45 sans-serif;text-align:center;box-shadow:0 2px 12px #000a'; document.body.appendChild(m); }
+    m.textContent = t; m.hidden = false; clearTimeout(m._t); m._t = setTimeout(() => m.hidden = true, ms); };
+  A.getRedirectResult(auth).catch(e => loginMsg('로그인 실패: ' + (e.code || e.message), 12000));
   label(LOGIN_T);
   btns.forEach(b => b.onclick = async () => {
     if (EMB) {
       if (saveUid) return;
       return pairStart();
     }
-    if (user && !user.isAnonymous) return;
-    try { await A.signInWithPopup(auth, new A.GoogleAuthProvider()); } catch (e) { toast('로그인 실패: ' + (e.code || e.message)); }
+    if (user && !user.isAnonymous) { loginMsg('이미 로그인되어 있어요'); return; }
+    const t0 = Date.now(); btns.forEach(x => x.textContent = '구글 로그인 창 여는 중…'); loginMsg('구글 로그인 창이 열립니다. 안 보이면 주소창 오른쪽의 팝업 차단 아이콘을 눌러 허용해 주세요', 9000);
+    try { await A.signInWithPopup(auth, new A.GoogleAuthProvider()); loginMsg('로그인 완료!', 2500); }
+    catch (e) { const c = e.code || e.message || '';
+      if (/popup-blocked|operation-not-supported|web-storage-unsupported/.test(c) || (/popup-closed-by-user|cancelled-popup/.test(c) && Date.now() - t0 < 1500)) { loginMsg('팝업이 막혀 구글 로그인 페이지로 이동합니다…', 4000); try { await A.signInWithRedirect(auth, new A.GoogleAuthProvider()); return; } catch (e2) { loginMsg('로그인 실패: ' + (e2.code || e2.message), 12000); } }
+      else if (/popup-closed-by-user|cancelled-popup/.test(c)) loginMsg('로그인 창이 닫혀 로그인하지 않았어요', 5000);
+      else if (/unauthorized-domain/.test(c)) loginMsg('로그인 실패: 이 주소가 Firebase에 등록되지 않았어요 (' + c + ')', 15000);
+      else loginMsg('로그인 실패: ' + c, 12000); }
+    finally { if (!user || user.isAnonymous) label(LOGIN_T); }
   });
   const modal = html => { const w = document.createElement('div');
     w.style.cssText = 'position:fixed;inset:0;background:#000b;z-index:99;display:flex;align-items:center;justify-content:center;font:14px sans-serif;color:#f2e8cf';
