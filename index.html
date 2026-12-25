@@ -181,7 +181,7 @@ body.hd2d #buffs span{border-radius:2px;border:2px solid #c9a15a}
     <div id="loadbar"><i></i></div>
     <div id="loadmsg">3D 모델 불러오는 중 · PC 키보드·마우스 전용 · 자동 저장</div>
   </div>
-  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · 이펙트: pixelfx (MIT) · <b id="ver">버전 2026.12.25-1451</b></div>
+  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · 이펙트: pixelfx (MIT) · <b id="ver">버전 2026.12.25-1530</b></div>
 </div>
 
 <div id="res" class="hud" hidden></div>
@@ -4776,7 +4776,7 @@ function wingPhys(dt){if(!G.wings)return 0;const blocked=wingBlocked();if(PL.gro
  else if(PL.fly&&PL.vy<-2.6){PL.vy=-2.6;a=20}
  if((WING.fl=(WING.fl||0)-dt)<0&&PL.fly&&keys.Space&&WING.st>0){WING.fl=.32;sfx('whoosh',null,{v:.28,rate:1.5,jit:.1,cd:.1})}
  return a}
-function wingUpdate(dt){if(!G.wings)return;wingAttach();const w=WING.w;if(!w)return;const air=PL.fly&&!PL.grounded&&!PL.aboard;w.g.visible=!PL.aboard||true;
+function wingUpdate(dt){if(!G.wings)return;wingAttach();const w=WING.w;if(!w)return;const air=PL.fly&&!PL.grounded&&!PL.aboard;if(AIM.on||AIM.k>.1||(PL.shootT||0)>0)WING.hide=.7;else WING.hide=Math.max(0,(WING.hide||0)-dt);w.g.visible=!(WING.hide>0);
  w.fold+=((air?0:.1)-w.fold)*Math.min(1,dt*6);w.flap=air?(keys.Space&&WING.st>0?.55:.12):.08;w.speed=air&&keys.Space?7:3;w.update(T,dt);
  const el=$('wingbar');if(el){const show=!!(G.wings&&!wingBlocked()&&(PL.fly||WING.st<WING.max-.01));if(el.hidden===show)el.hidden=!show;if(show){el.firstChild.style.width=(WING.st/WING.max*100)+'%';el.lastChild.textContent=`🪽 비행 ${WING.st.toFixed(1)}초`+(PL.fly?'':' · 땅에서 충전 중');el.classList.toggle('low',WING.st<2)}}}
 /* ================= 1인칭 모드 (휠 끝까지 당기면) ================= */
