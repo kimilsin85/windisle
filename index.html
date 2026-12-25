@@ -181,7 +181,7 @@ body.hd2d #buffs span{border-radius:2px;border:2px solid #c9a15a}
     <div id="loadbar"><i></i></div>
     <div id="loadmsg">3D 모델 불러오는 중 · PC 키보드·마우스 전용 · 자동 저장</div>
   </div>
-  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · <b id="ver">버전 2026.12.25-1122</b></div>
+  <div id="credit">3D 모델: Kenney (kenney.nl), Quaternius · CC0 · <b id="ver">버전 2026.12.25-1126</b></div>
 </div>
 
 <div id="res" class="hud" hidden></div>
@@ -233,7 +233,7 @@ body.hd2d #buffs span{border-radius:2px;border:2px solid #c9a15a}
 <tr><td>공중에서 <kbd>Space</kbd> 꾹</td><td>마왕 날개로 날기 (떼면 활강) · 하늘 마왕성 보스를 이기면 얻어요</td></tr>
 <tr><td><kbd>N</kbd></td><td>필살기 광폭화 (연속 처치로 게이지가 차면 10초간 탄창 무한·연사·피해 증가)</td></tr>
 <tr><td><kbd>K</kbd> · <kbd>Z</kbd></td><td>레벨과 스킬 · 회오리 베기(스킬을 배운 뒤)</td></tr><tr><td><kbd>F8</kbd></td><td>속도 표시 (FPS)</td></tr><tr><td><kbd>U</kbd> · <kbd>O</kbd></td><td>전설 스킬: 분신(Lv.70) · 거대 회오리(Lv.80)</td></tr>
-<tr><td>조준 중 <kbd>R</kbd></td><td>기관총 재장전 (탄창 30발, 다 쓰면 자동)</td></tr>
+<tr><td><kbd>F</kbd> · 조준 중 <kbd>R</kbd></td><td>재장전 (재장전 중 노란 칸에서 한 번 더 누르면 빠른 장전 · 바닷가에서 「F 배 부르기」가 떠 있으면 배 부르기)</td></tr>
 <tr><td>마우스 드래그 · 휠</td><td>카메라 회전 · 확대/축소</td></tr>
 <tr><td>마우스 클릭</td><td>활 쏘기 (화면 가운데 근처 동물 자동 조준)</td></tr>
 <tr><td><kbd>E</kbd></td><td>상호작용 · 길게 눌러 벌목/채굴/채집/손질</td></tr>
@@ -3042,6 +3042,8 @@ function onKey(c){
    else{const ch=Math.cos(PS.h),sh=Math.sin(PS.h);PL.x=PS.x+ch*(HW+2.5);PL.z=PS.z-sh*(HW+2.5);PL.y=PS.y+DECK_Y;PL.vy=4;PL.h=PS.h+Math.PI/2;toast('바다로 뛰어들었습니다! 배 옆에서 F로 다시 오를 수 있어요')}
    play(PL.c,'idle')}
   else if(G.launched&&PS.state==='float'&&Math.hypot(PL.x-PS.x,PL.z-PS.z)<26){PL.aboard=true;PL.swim=false;PS.model.g.add(PL.c.o);PL.c.o.position.set(0,DECK_Y+.05,-4.2*SK);PL.c.o.rotation.set(0,0,0);play(PL.c,'idle');dist=50;pitch=.32;yaw=PS.h+Math.PI;toast('승선! W로 돛을 올리세요')}
+  else if(!PL.aboard&&hasGun()&&(MAG.rl>0||MAG.n<MAG.max)&&!(SCALL.ok&&!(PS.rise>0))){if(MAG.rl>0)activeReload();else startReload()}
+  else if(!PL.aboard&&hasGun()&&!SCALL.ok){toast('탄창이 가득 차 있어요')}
   else shipCall();
   return}
  if(PL.aboard){if(c==='KeyW'||c==='ArrowUp')PS.sail=Math.min(2,PS.sail+1);if(c==='KeyS'||c==='ArrowDown')PS.sail=Math.max(0,PS.sail-1);
