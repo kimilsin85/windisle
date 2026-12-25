@@ -14,6 +14,11 @@ import * as dark from "pixelfx/fx/shadow/dark-explosion.js";
 import * as sflame from "pixelfx/fx/shadow/shadow-flames.js";
 import * as tendril from "pixelfx/fx/shadow/shadow-tendrils.js";
 import * as hole from "pixelfx/fx/shadow/black-hole.js";
+import * as tracer from "pixelfx/fx/projectiles/bullet-tracer.js";
+import * as rocket from "pixelfx/fx/projectiles/rocket.js";
+import * as laser from "pixelfx/fx/projectiles/laser-bolt.js";
+import * as mzPistol from "pixelfx/fx/projectiles/muzzle-pistol.js";
+import * as mzShot from "pixelfx/fx/projectiles/muzzle-shotgun.js";
 import { zigzag, stroke, VOLT } from "pixelfx/fx/lightning/_lib.js";
 
 const PW = 2048, MAXH = 2048, WARM = [1.06, 1, .9], COLD = [1, 1, 1], ICE = ["#212f6b", "#2c58aa", "#3a8bd8", "#62c8f4", "#a6ecff", "#ffffff"];
@@ -32,7 +37,7 @@ function* bake(set = 0) {
     const { w, h, color: C, light: L } = f, fl = o.floor || 0, tn = o.tint || COLD, hot = o.hot ?? 1, lt = o.lt ?? .6;
     let x0 = w, y0 = h, x1 = -1, y1 = -1; const buf = new Uint8Array(w * h * 4);
     for (let y = 0; y < h; y++) {
-      const dy = y - oy; if (fl && dy > 1) break;
+      const dy = y - oy; if (fl && dy > 1 || o.cut && dy > o.cut) break;
       for (let x = 0; x < w; x++) {
         const i = y * w + x; let c = C[i], a = c >>> 24; const l = L[i];
         if (fl && a > 247 && dy > -fl && Math.abs(x - ox) > fl * 4.5) { c = 0; a = 0 }
@@ -75,6 +80,26 @@ function* bake(set = 0) {
   yield* clip("small", smallEx, { fps: 20, dur: 2.3, speed: 1.35, tint: WARM, hot: 1.1, lt: .55, light: .8, floor: 5, opt: { stone: "#6b5a44" } });
   for (let v = 0; v < 3; v++) yield* clip(`spike${v}`, spikes, { fps: 20, dur: 2.7, speed: 1.15, size: [120, 100], origin: [60, 92], lt: .35, light: .7, hot: .35, floor: .5, opt: { reach: 30, height: 36, seed: 3 + v * 7 } });
   yield* clip("big", bigEx, { fps: 16, dur: 3.6, speed: 1.3, tint: WARM, hot: 1.1, lt: .55, floor: 6, opt: { stone: "#6b5a44" } });
+    yield* guns();
+  }
+  // 총: 탄 줄기, 로켓, 번개 줄기, 총구 불꽃(옆·앞), 맞은 자리 불똥, 총 연기
+  function* guns() {
+    yield* clip("tracer", tracer, { fps: 20, dur: .6, loop: 1, tint: WARM, hot: 1.3, lt: .6, opt: { length: 84 } });
+    yield* clip("rocket", rocket, { fps: 15, dur: 1.2, loop: 1, tint: WARM, hot: 1, lt: .55 });
+    yield* clip("spearb", laser, { fps: 20, dur: .5, loop: 1, hot: 1.3, lt: .8, opt: { length: 70, palette: ["#0a1640", "#123a8a", "#1f6fd8", "#3aa8ff", "#7fd8ff", "#b8efff", "#e4fbff", "#ffffff"] } });
+    const F = fit(["#c9281f", "#f2561d", "#ff8a2a", "#ffc23d", "#fff3a6", "#ffffff"], 6), G = new Rng(17), tongue = (p, a, L, w, c) => { const x = Math.cos(a), y = Math.sin(a), m = L * .34; p.poly([[0, 0], [x * m - y * w, y * m + x * w], [x * L, y * L], [x * m + y * w, y * m - x * w]], c) };
+    for (const [id, n, sp, L0, W0, sz] of [["mz", 3, .5, 44, 7, 72], ["ms", 6, .62, 62, 8, 104]]) for (let v = 0; v < 2; v++) {
+      const T = Array.from({ length: n }, (_, i) => [(i / (n - 1) - .5) * 2 * sp + G.range(-.08, .08), G.range(.55, .8)]); T.push([G.range(-.04, .04), 1]);
+      draw(id + v, sz + 20, sz, 14, sz / 2, 4, 32, { hot: 1.3, lt: .75 }, (p, i) => { const k = [1, .92, .7, .42][i], w = [1, 1, .7, .35][i], c0 = [2, 1, 1, 0][i]; for (let l = 0; l < 3; l++) for (const [a, q] of T) tongue(p, a, L0 * q * k * [1, .78, .5][l], W0 * w * [1, .68, .38][l], F[Math.min(5, c0 + l + (l ? 1 : 0))]); if (i < 3) { p.disc(1, 0, W0 * w * .8, F[4]); p.disc(1, 0, W0 * w * .5, F[5]); p.glow(8, 0, L0 * .8 * k, F[2], .7 * w) } }); yield;
+    }
+    for (let v = 0; v < 3; v++) { // 앞에서 본 별 불꽃
+      const n = 7 + v, A = Array.from({ length: n }, (_, i) => [(i + G.range(-.25, .25)) / n * 6.283, i % 2 ? G.range(9, 14) : G.range(17, 25)]);
+      draw("mf" + v, 64, 64, 32, 32, 4, 32, { hot: 1.3, lt: .75 }, (p, i) => { const k = [.9, 1, .75, .4][i], w = [1, .8, .5, .25][i]; for (let l = 0; l < 3; l++) for (const [a, q] of A) tongue(p, a, q * k * [1, .72, .45][l], 4 * w * [1, .7, .4][l], F[[1, 3, 5][l]]); if (i < 3) { p.disc(0, 0, 6 * w, F[4]); p.disc(0, 0, 3.6 * w, F[5]); p.glow(0, 0, 27 * k, F[2], .6 * w) } }); yield;
+      const B = Array.from({ length: 9 }, (_, i) => [(i + G.range(-.35, .35)) / 9 * 6.283, G.range(10, 23)]);
+      draw("spk" + v, 56, 56, 28, 28, 5, 26, { hot: 1.2, lt: .7 }, (p, i) => { const e = [.35, .7, .88, .97, 1][i], b = [0, .25, .55, .78, .92][i]; if (i < 2) { p.disc(0, 0, 4 - i * 1.6, F[5]); p.glow(0, 0, 20 - i * 6, F[2], .65 - i * .25) } for (const [a, q] of B) { const x = Math.cos(a), y = Math.sin(a), r0 = q * e * b, r1 = q * e; p.line(x * r0, y * r0, x * r1, y * r1, F[[5, 4, 3, 2, 1][i]]); if (i < 2) p.line(x * r0, y * r0 + 1, x * r1 * .6, y * r1 * .6 + 1, F[4]) } }); yield;
+    }
+    yield* clip("smk", mzShot, { fps: 12, from: .1, dur: 1.5, speed: 1.4, lt: .3, cut: 18, anchor: [0, -26] });
+    yield* clip("smp", mzPistol, { fps: 12, from: .1, dur: .9, speed: 1.4, lt: .3, cut: 18, anchor: [0, -26] });
   }
   function* bosses() {
     yield* clip("slam", slam, { fps: 15, dur: 2.9, speed: 1.2, tint: WARM, lt: .5, floor: 5, opt: { stone: "#6b5a44" } });
