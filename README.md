@@ -3,7 +3,7 @@
 PC 브라우저에서 즐기는 3D 섬 개척 샌드박스 게임입니다. 사냥, 집 짓기, 농사, 배 건조, 해전, 낚시를 할 수 있습니다.
 
 - 엔진: Three.js r160 (CDN), 툰 셰이딩
-- 에셋: Kenney, Quaternius CC0 모델 (`m/` 폴더)
+- 에셋: Kenney, Quaternius CC0 모델 (`m/` 폴더), 땅·바위 질감은 Poly Haven CC0 (`m/g/`)
 - 저장: 기본은 브라우저(localStorage)입니다. Firebase를 설정하면 구글 로그인 후 클라우드(Firestore)에 저장됩니다.
 
 ## 조작
